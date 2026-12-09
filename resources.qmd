@@ -1,0 +1,69 @@
+---
+title: "Resources"
+---
+
+## Canonical textbooks
+
+- **Sutton & Barto, *Reinforcement Learning: An Introduction* (2nd ed., 2018).** Free PDF: <http://incompleteideas.net/book/the-book-2nd.html>. The RL textbook. Read it.
+- **Szepesvári, *Algorithms for Reinforcement Learning* (Morgan & Claypool, 2010).** Free: <https://sites.ualberta.ca/~szepesva/RLBook.html>. Short, more mathematical.
+- **Mnih et al., *Playing Atari with Deep Reinforcement Learning* (2013)**. The DQN paper that started deep RL.
+
+## Papers worth reading (by era)
+
+**Foundations:**
+- Watkins (1989) — Q-learning
+- Williams (1992) — REINFORCE
+- Mnih et al. (2013, 2015) — DQN
+
+**Deep RL mainstream:**
+- Mnih et al. (2016) — A3C
+- Lillicrap et al. (2015) — DDPG
+- Schulman et al. (2017) — PPO
+- Haarnoja et al. (2018) — SAC
+- Fujimoto, Hoof, Meger (2018) — TD3
+
+**Modern directions:**
+- Henderson et al. (2017) — "Deep Reinforcement Learning That Matters" (reproducibility)
+- Schulman et al. (2017) — GAE
+- Hessel et al. (2017) — Rainbow DQN
+- Ouyang et al. (2022) — InstructGPT / RLHF
+
+## Python stack
+
+| Package | Role |
+|---|---|
+| `gymnasium` | Modern Gym (environment API) |
+| `stable-baselines3` | Reference implementations of DQN/PPO/SAC/A2C/TD3 |
+| `cleanrl` | Single-file, pedagogical implementations of each algorithm |
+| `rllib` (Ray) | Distributed RL at scale |
+| `pettingzoo` | Multi-agent environments |
+| `minigrid`, `atari-py` | Standard benchmark suites |
+
+Recommended starter stack: **Gymnasium + Stable-Baselines3** for applied work; **CleanRL** when you need to read and modify the algorithm code.
+
+## Environments to practice on
+
+| Environment | Why |
+|---|---|
+| **FrozenLake / Taxi** | Tabular — exact ground truth via value iteration |
+| **CartPole / Acrobot** | Classic control, fast to train, good for DQN/PPO testing |
+| **LunarLander** | Continuous-reward challenge, good for SAC |
+| **Atari (ALE)** | Pixels-to-actions deep RL benchmark |
+| **MuJoCo (HalfCheetah, Humanoid)** | Continuous-control benchmark |
+| **MiniGrid / BabyAI** | Hierarchical RL and language grounding |
+| **PettingZoo** | Multi-agent (chess, Hanabi, MPE) |
+
+## Related AIRINA courses
+
+- [Deep Learning](https://airina-labs.github.io/deep-learning/) — prereq for Lectures 4–5
+- [Machine Learning](https://airina-labs.github.io/machine-learning/) — foundations
+- [MLOps](https://airina-labs.github.io/mlops/) — productionising RL has its own pains
+- [TDA](https://airina-labs.github.io/tda/) — value-function topology is an active research direction
+
+## Suggested exercise sequence
+
+1. Reproduce Lab 1 (tabular Q-learning on FrozenLake). Add SARSA alongside — compare behaviour in slippery regime.
+2. Implement DQN on CartPole from scratch (~200 lines). Compare to Stable-Baselines3's `DQN`.
+3. Use Stable-Baselines3's PPO on LunarLander. Visualise the trained policy.
+4. Train SAC on HalfCheetah (requires MuJoCo). Compare sample efficiency vs PPO.
+5. Reward-shaping exercise: take Sparse-MountainCar, design a reward that trains, and defend your choice.

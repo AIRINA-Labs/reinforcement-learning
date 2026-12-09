@@ -1,0 +1,139 @@
+---
+title: "Lab 1 · Q-learning on FrozenLake"
+subtitle: "Tabular RL end-to-end, compared against value iteration ground truth"
+---
+
+## Goal
+
+Implement **Q-learning from scratch** on FrozenLake-v1 (a 4×4 grid world with slippery dynamics). Compare to the **exact optimal policy** computed by value iteration — the tabular RL yardstick. By the end you should see the learned $Q$ converge to the ground-truth $Q^*$ and the learned policy match $\pi^*$ almost everywhere.
+
+Runs in ~30 seconds on CPU.
+
+## 1. Setup
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import gymnasium as gym
+
+rng = np.random.default_rng(42)
+env = gym.make("FrozenLake-v1", is_slippery=True)
+print(f"States: {env.observation_space.n}, actions: {env.action_space.n}")
+```
+
+`FrozenLake-v1` has 16 states (a 4×4 grid) and 4 actions (↑↓←→). Slippery means each action succeeds with probability 1/3 and slides to a side with 1/3 each — a genuine MDP, not deterministic.
+
+## 2. Ground truth via value iteration
+
+Extract the transition and reward tensors from the environment, run value iteration until convergence:
+
+```python
+def build_PR(env):
+    S, A = env.observation_space.n, env.action_space.n
+    P = np.zeros((S, A, S))
+    R = np.zeros((S, A, S))
+    for s in range(S):
+        for a in range(A):
+            for prob, s_next, reward, done in env.unwrapped.P[s][a]:
+                P[s, a, s_next] += prob
+                R[s, a, s_next] += reward
+    return P, R
+
+def value_iteration(P, R, gamma=0.99, tol=1e-10, max_iter=10_000):
+    S, A, _ = P.shape
+    V = np.zeros(S)
+    for _ in range(max_iter):
+        Q = np.einsum("sat,sat->sa", P, R + gamma * V[None, None, :])
+        V_new = Q.max(axis=1)
+        if np.max(np.abs(V_new - V)) < tol:
+            V = V_new
+            break
+        V = V_new
+    pi = Q.argmax(axis=1)
+    return Q, V, pi
+
+P, R = build_PR(env)
+Q_star, V_star, pi_star = value_iteration(P, R, gamma=0.99)
+print(f"Optimal value at start: {V_star[0]:.4f}")
+```
+
+Expected: $V^*(s_0) \approx 0.82$. That's the probability of reaching the goal under $\pi^*$.
+
+## 3. Q-learning
+
+```python
+def q_learning(env, episodes=20_000, alpha=0.1, gamma=0.99,
+               eps_start=1.0, eps_end=0.01, eps_decay=10_000, seed=42):
+    rng = np.random.default_rng(seed)
+    Q = np.zeros((env.observation_space.n, env.action_space.n))
+    returns = []
+    for ep in range(episodes):
+        eps = max(eps_end, eps_start - ep / eps_decay)   # linear decay
+        s, _ = env.reset(seed=int(rng.integers(0, 2**31)))
+        total_r = 0.0
+        done = False
+        while not done:
+            a = int(rng.integers(env.action_space.n)) if rng.random() < eps \
+                else int(np.argmax(Q[s]))
+            s2, r, terminated, truncated, _ = env.step(a)
+            done = terminated or truncated
+            Q[s, a] += alpha * (r + gamma * np.max(Q[s2]) - Q[s, a])
+            s = s2
+            total_r += r
+        returns.append(total_r)
+    return Q, returns
+
+Q_learn, returns = q_learning(env, episodes=20_000)
+```
+
+## 4. Compare to ground truth
+
+```python
+# How close is the learned Q to Q*?
+err = np.abs(Q_learn - Q_star).max()
+print(f"Max |Q_learn - Q*|: {err:.4f}")
+
+# Does the learned greedy policy match π*?
+pi_learn = np.argmax(Q_learn, axis=1)
+agree = (pi_learn == pi_star).mean()
+print(f"Policy agreement with π*: {agree:.2%}")
+
+# Rolling average return — smoother learning curve
+window = 500
+avg = np.convolve(returns, np.ones(window) / window, mode="valid")
+
+plt.figure(figsize=(8, 4))
+plt.plot(avg)
+plt.xlabel("Episode")
+plt.ylabel(f"Return (rolling avg over {window})")
+plt.title("Q-learning on FrozenLake")
+plt.grid(alpha=0.3)
+```
+
+Expected after 20k episodes:
+
+- `|Q_learn - Q*|` < 0.05 on most entries
+- Policy agreement with $\pi^*$ > 90%
+- Rolling average return trending toward $V^*(s_0) \approx 0.82$
+
+## 5. Visualise the policy
+
+```python
+arrows = ["←", "↓", "→", "↑"]
+goal = 15; holes = {5, 7, 11, 12}
+
+for i in range(16):
+    cell = "G " if i == goal else ("H " if i in holes else arrows[pi_learn[i]] + " ")
+    print(cell, end="\n" if (i + 1) % 4 == 0 else "")
+```
+
+## Try this
+
+- Cut `episodes=20_000` to `5_000`. How much does policy-agreement drop?
+- Set `eps_end=0.5` (fail to decay exploration). What happens to the final policy?
+- Swap FrozenLake-v1 for `is_slippery=False` (deterministic). Does Q-learning converge faster?
+- Scale up to FrozenLake-8x8. Compare convergence rate.
+
+## Next lab (coming soon)
+
+DQN on CartPole — moving from tabular to function approximation, with experience replay and a target network.

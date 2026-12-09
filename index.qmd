@@ -1,0 +1,62 @@
+---
+title: "Reinforcement Learning"
+subtitle: "A course by AIRINA Labs — from MDPs to PPO, with runnable Gymnasium labs"
+author: "AIRINA Labs"
+date: last-modified
+listing:
+  - id: lectures-list
+    contents:
+      - lectures/*.qmd
+    type: table
+    fields: [title, subtitle]
+    sort: "filename"
+    sort-ui: false
+    filter-ui: false
+  - id: labs-list
+    contents:
+      - labs/*.qmd
+    type: table
+    fields: [title, subtitle]
+    sort: "filename"
+    sort-ui: false
+    filter-ui: false
+format:
+  html:
+    toc: false
+    page-layout: full
+---
+
+## What this course is
+
+Reinforcement learning is the setting where **an agent learns a policy by acting**, not by being shown labelled examples. The feedback is a scalar reward, often delayed, often sparse. The agent must balance **exploration** (try new actions to learn) against **exploitation** (use what it already knows). Two decades of theory gave us a clean mathematical framing (Markov Decision Processes, Bellman equations) and two families of algorithms (value-based and policy-based). The last decade of deep RL added neural function approximation and the ability to solve problems with huge state spaces — at the price of training stability becoming a research question in its own right.
+
+This course covers the math first (MDPs → Bellman → tabular methods), then neural methods (DQN, policy gradients, actor-critic, PPO), with honest discussion of what makes RL *hard* in practice: reward design, sample efficiency, non-stationarity, hyperparameter brittleness.
+
+## How to use this site
+
+- **Lectures** cover theory and intuition, with small Python snippets for each algorithm.
+- **Labs** implement tabular and deep RL methods on Gymnasium environments.
+- **Resources** collects canonical references and the modern RL stack.
+
+## Lectures
+
+::: {#lectures-list}
+:::
+
+## Labs
+
+::: {#labs-list}
+:::
+
+## Where this fits
+
+One course from the [AIRINA Labs catalogue](https://airina-labs.github.io/courses/). Prerequisites:
+
+- [**Machine Learning**](https://airina-labs.github.io/machine-learning/) — supervised-learning baselines
+- [**Deep Learning**](https://airina-labs.github.io/deep-learning/) — for deep RL (lectures 5 and most research code)
+- [**Linear Algebra with Julia**](https://airina-labs.github.io/linear-algebra-julia/) — the math under value iteration and gradient methods
+
+Natural follow-ups:
+
+- [**MLOps**](https://airina-labs.github.io/mlops/) — RL systems in production add replay buffers, distributed rollouts, env serving
+- [**TDA**](https://airina-labs.github.io/tda/) — topology of value functions and state-visitation distributions is an active research angle

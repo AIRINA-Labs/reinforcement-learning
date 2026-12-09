@@ -1,0 +1,73 @@
+---
+title: "5 · Deep RL in practice"
+subtitle: "DQN, DDPG, SAC, PPO — and why RL is harder than it looks"
+---
+
+::: {.callout-warning}
+### Status
+Draft outline — expanding with implementation gotchas.
+:::
+
+## Deep RL algorithm map
+
+| Algorithm | Action space | On/off-policy | Family |
+|---|---|---|---|
+| **DQN** | Discrete | Off-policy | Value-based |
+| **Double DQN**, Rainbow | Discrete | Off-policy | Value-based + improvements |
+| **DDPG**, TD3 | Continuous | Off-policy | Deterministic actor-critic |
+| **A2C**, A3C | Both | On-policy | Actor-critic |
+| **PPO** | Both | On-policy | Trust-region-ish actor-critic |
+| **SAC** | Continuous | Off-policy | Maximum-entropy actor-critic |
+
+Modern defaults:
+
+- **Discrete actions, Atari / grid**: DQN variant or PPO.
+- **Continuous actions, robotics / control**: SAC or PPO.
+- **Any-domain safe default**: PPO.
+
+## The three sources of instability
+
+### 1. Deadly triad
+
+Function approximation + off-policy learning + bootstrapping = divergence (Sutton's "deadly triad"). DQN mitigates with:
+
+- **Experience replay**: store transitions, sample random batches — breaks correlation and makes learning nearly i.i.d.
+- **Target network**: use a frozen copy $Q_{\theta^-}$ for the TD target, synchronised every $N$ steps — stabilises the target.
+
+### 2. Non-stationarity
+
+Both the data distribution (because the policy changes) and the target (because $Q$ or $V$ changes) move during training. Methods that assume i.i.d. data (supervised learning intuitions) silently fail.
+
+### 3. Hyperparameter brittleness
+
+RL training is notoriously fragile. Reported numbers in papers often average over many seeds because any single run can diverge, oscillate, or get stuck. Classical example: from the Henderson et al. paper "Deep Reinforcement Learning That Matters" (2017), the same PPO on the same environment gave wildly different results across 5 random seeds.
+
+**Mitigation**: run ≥5 seeds; report mean + CI; sanity check against a stable baseline from Stable-Baselines3.
+
+## The reward-design trap
+
+For most non-game environments, **reward shaping** is where you spend most of the project's time. A dense, well-shaped reward trains in hours. A sparse reward may never train at all.
+
+Three red flags that your reward is wrong:
+
+- **Reward hacking**: agent finds a trajectory that maximises reward without solving the task. Famous: CoastRunners agent learning to drive in circles collecting power-ups instead of racing.
+- **Delayed credit assignment**: positive reward only at episode end — the agent can't tell which action mattered.
+- **Local optima**: a plausible but wrong behaviour collects moderate reward. The agent settles.
+
+Design rewards that are:
+
+- Dense when possible.
+- Shaped from intermediate goals, not just the terminal state.
+- Robust to the agent's attempt to game them — think like an adversary.
+
+## The practical pipeline
+
+1. Start with Stable-Baselines3's PPO + default hyperparameters on your environment.
+2. If PPO doesn't train, suspect the reward first, the environment second, the algorithm last.
+3. Run 5 seeds. Report mean ± std.
+4. Compare to a scripted baseline (random policy, heuristic policy) — your RL agent should beat both by a margin.
+5. If you need better than PPO, try SAC (continuous) or DQN variants (discrete).
+
+## Return
+
+To [course home](../index.qmd) · or try [Lab 1 · Q-learning on FrozenLake](../labs/01-qlearning-frozenlake.qmd)

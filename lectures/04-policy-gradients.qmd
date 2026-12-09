@@ -1,0 +1,75 @@
+---
+title: "4 · Policy gradients"
+subtitle: "REINFORCE, actor-critic, PPO — directly parametrising the policy"
+---
+
+::: {.callout-warning}
+### Status
+Draft outline — expanding with full derivation and PPO snippet.
+:::
+
+## The alternative viewpoint
+
+Value-based methods learn $Q^*$ and extract a policy. **Policy gradient** methods parametrise the policy directly $\pi_\theta(a \mid s)$ and improve $\theta$ by gradient ascent on expected return:
+$$
+J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_{t=0}^{T} \gamma^t r_t\right].
+$$
+
+The miracle: even though the distribution over trajectories depends on $\theta$, we can still compute $\nabla_\theta J$ via the **policy gradient theorem**:
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot G_t\right].
+$$
+
+## REINFORCE
+
+The simplest policy-gradient algorithm. Run a full episode, compute the return, update:
+$$
+\theta \leftarrow \theta + \alpha \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot G_t.
+$$
+
+Converges, but variance is enormous (the return $G_t$ depends on everything that happens *after* step $t$, most of which is random).
+
+**Variance reduction**: subtract a baseline $b(s_t)$ that doesn't depend on the action.
+$$
+\theta \leftarrow \theta + \alpha \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot (G_t - b(s_t)).
+$$
+
+The optimal baseline is $V^\pi(s_t)$. This leads to **actor-critic**.
+
+## Actor-critic
+
+Two networks:
+
+- **Actor**: policy $\pi_\theta(a \mid s)$, updated via policy gradient.
+- **Critic**: value estimate $V_\phi(s)$, updated via TD learning.
+
+Use the critic's value as the baseline; use the TD error $\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$ as an estimate of the advantage $A(s_t, a_t) = Q(s_t, a_t) - V(s_t)$.
+
+## Proximal Policy Optimization (PPO)
+
+The modern workhorse. PPO's core insight: when you update $\theta$, don't move the policy too far from the data-collection policy — otherwise the gradient estimate becomes biased. PPO enforces this via a **clipped surrogate objective**:
+$$
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\left(r_t(\theta) \hat{A}_t, \ \text{clip}(r_t(\theta), 1-\varepsilon, 1+\varepsilon) \hat{A}_t\right)\right]
+$$
+where $r_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\text{old}}}(a_t \mid s_t)$ is the importance ratio and $\hat{A}_t$ is an advantage estimate (often via Generalised Advantage Estimation — GAE).
+
+PPO became the default because:
+
+- **Simple to implement.** No second-order gradients, no trust-region solver.
+- **Robust to hyperparameters.** Works out-of-the-box with reasonable defaults.
+- **Scales.** Used in AlphaStar, OpenAI Five, InstructGPT RLHF.
+
+Reach for Stable-Baselines3's PPO implementation unless you have a specific reason to roll your own:
+
+```python
+from stable_baselines3 import PPO
+import gymnasium as gym
+
+env = gym.make("CartPole-v1")
+model = PPO("MlpPolicy", env, verbose=1)
+model.learn(total_timesteps=100_000)
+```
+
+## Next
+
+→ [Lecture 5 · Deep RL in practice](05-deep-rl-practice.qmd)

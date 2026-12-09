@@ -1,0 +1,66 @@
+---
+title: "2 · Dynamic programming"
+subtitle: "Value iteration, policy iteration, and why they're the yardstick"
+---
+
+## The model-based setting
+
+Assume we **know** $P(s', r \mid s, a)$ exactly and the state space is small enough to enumerate. Nothing to learn, just compute $Q^*$ or $V^*$ from first principles. Called **planning** rather than learning, but the methods carry over.
+
+Why cover it: value iteration and policy iteration **converge provably** and give us ground truth to compare learned methods against. Every RL textbook uses them as the yardstick.
+
+## Value iteration
+
+Repeatedly apply the Bellman optimality operator:
+$$
+V_{k+1}(s) = \max_a \sum_{s', r} P(s', r \mid s, a) \big[ r + \gamma V_k(s') \big].
+$$
+
+Starting from any $V_0$, this converges geometrically to $V^*$ (contraction rate $\gamma$). Then extract the greedy policy:
+$$
+\pi^*(s) = \arg\max_a \sum_{s', r} P(s', r \mid s, a) \big[ r + \gamma V^*(s') \big].
+$$
+
+```python
+import numpy as np
+
+def value_iteration(P, R, gamma=0.99, tol=1e-8, max_iter=10_000):
+    """
+    P: transition tensor, shape (S, A, S)
+    R: reward tensor,     shape (S, A, S)  or  (S, A)
+    """
+    S, A, _ = P.shape
+    V = np.zeros(S)
+    for _ in range(max_iter):
+        Q = np.einsum("sat,sat->sa", P, R + gamma * V[None, None, :])
+        V_new = Q.max(axis=1)
+        if np.max(np.abs(V_new - V)) < tol:
+            V = V_new
+            break
+        V = V_new
+    pi = Q.argmax(axis=1)
+    return V, pi
+```
+
+Convergence: $\|V_{k+1} - V^*\|_\infty \le \gamma \|V_k - V^*\|_\infty$. In 100 iterations at $\gamma = 0.99$, the error shrinks by $0.99^{100} \approx 0.37$. Discount factors close to 1 → slower convergence.
+
+## Policy iteration
+
+Alternate two phases:
+
+1. **Policy evaluation**: given $\pi$, compute $V^\pi$ by solving the linear system $V^\pi = R^\pi + \gamma P^\pi V^\pi$ exactly (or iteratively).
+2. **Policy improvement**: $\pi'(s) = \arg\max_a Q^\pi(s, a)$.
+
+Repeat until the policy stops changing. Usually converges in very few iterations (often < 20 even for large MDPs), but each iteration requires solving a linear system.
+
+**Which to prefer**: value iteration when the state space is modest (one matrix operation per step). Policy iteration when state is large but policies have few distinct actions (fewer total iterations outweighs the linear-solve cost).
+
+## Why this doesn't scale
+
+Value / policy iteration need the model $P$ and iterate over every state. When $|\mathcal{S}| = 10^{10}$ (a reasonable chessboard) or $|\mathcal{S}| = \infty$ (continuous state), they cannot run. This is why model-free methods (next lecture) exist.
+
+But: for small MDPs — grid worlds, FrozenLake, toy inventory problems — value iteration gives the exact answer and makes a great reference for your learning algorithms.
+
+## Next
+
+→ [Lecture 3 · TD learning (model-free)](03-td-learning.qmd)

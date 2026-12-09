@@ -1,0 +1,77 @@
+---
+title: "3 · Temporal-difference learning"
+subtitle: "Q-learning, SARSA, and the 'bootstrap from a one-step estimate' idea"
+---
+
+## The leap: no model needed
+
+Model-based methods need $P(s', r \mid s, a)$. TD methods need only the ability to **sample** $(s, a, r, s')$ tuples — one step at a time, from interacting with the environment. This is what "model-free" means.
+
+## The TD(0) update
+
+Given a transition $(s, a, r, s')$, update the value estimate toward the **TD target** $r + \gamma V(s')$:
+$$
+V(s) \leftarrow V(s) + \alpha \big[ r + \gamma V(s') - V(s) \big].
+$$
+
+The quantity in brackets is the **TD error**. This update is "bootstrapping" — we use the current estimate $V(s')$ to improve $V(s)$. That's what makes it sample-efficient.
+
+## Q-learning (off-policy)
+
+Learn the action-value directly, always update toward the best next action:
+$$
+Q(s, a) \leftarrow Q(s, a) + \alpha \big[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \big].
+$$
+
+**Off-policy**: the target uses $\max_{a'}$, independent of the behaviour policy used to collect the data. So you can explore with $\varepsilon$-greedy and still learn $Q^*$.
+
+```python
+def q_learning(env, episodes=5000, alpha=0.1, gamma=0.99, eps=0.1):
+    Q = np.zeros((env.observation_space.n, env.action_space.n))
+    for _ in range(episodes):
+        s, _ = env.reset()
+        done = False
+        while not done:
+            a = np.random.randint(env.action_space.n) if np.random.rand() < eps \
+                else int(np.argmax(Q[s]))
+            s2, r, terminated, truncated, _ = env.step(a)
+            done = terminated or truncated
+            Q[s, a] += alpha * (r + gamma * np.max(Q[s2]) - Q[s, a])
+            s = s2
+    return Q
+```
+
+## SARSA (on-policy)
+
+Same idea, but update toward the action actually taken next:
+$$
+Q(s, a) \leftarrow Q(s, a) + \alpha \big[ r + \gamma Q(s', a') - Q(s, a) \big]
+$$
+where $a'$ is the next action under the current policy.
+
+**On-policy**: learns $Q^\pi$ for the policy including its exploration. Safer in problems where exploring is costly (SARSA learns to avoid the cliff; Q-learning might ignore it because the greedy policy doesn't go there).
+
+## Which to pick
+
+| Context | Prefer |
+|---|---|
+| Can afford mistakes during learning (simulation) | Q-learning |
+| Costly exploration (real-world, physical system) | SARSA |
+| Need to re-use old data | Q-learning (off-policy) |
+| Converge faster on-policy | Expected SARSA (hybrid) |
+
+## Convergence
+
+Both converge to $Q^*$ under standard conditions (infinitely many visits to every $(s, a)$, decreasing learning rates). In practice:
+
+- Constant $\alpha$ works fine with enough episodes.
+- Decay $\varepsilon$ from 1.0 toward a small floor (e.g., 0.01) over training.
+- Visit every state-action enough times — this is the exploration problem.
+
+## From tabular to function approximation
+
+Neither Q-learning nor SARSA assumed a particular representation of $Q$. Replace the table with a neural network $Q_\theta(s, a)$ and run the same updates by gradient descent on the TD error squared. That's **DQN**. Comes with stability caveats (experience replay, target networks) covered in Lecture 5.
+
+## Next
+
+→ [Lecture 4 · Policy gradients](04-policy-gradients.qmd) · or try [Lab 1 · Q-learning on FrozenLake](../labs/01-qlearning-frozenlake.qmd)

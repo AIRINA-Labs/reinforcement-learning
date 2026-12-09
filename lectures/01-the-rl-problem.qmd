@@ -1,0 +1,88 @@
+---
+title: "1 · The RL problem"
+subtitle: "MDPs, policies, values, and why exploration is irreducible"
+---
+
+## The setup
+
+An agent interacts with an environment in discrete time steps. At each step $t$:
+
+1. Environment is in state $s_t \in \mathcal{S}$.
+2. Agent chooses action $a_t \in \mathcal{A}$ according to its **policy** $\pi(a \mid s)$.
+3. Environment transitions to $s_{t+1}$ and returns reward $r_{t+1}$.
+
+This process is a **Markov Decision Process** (MDP) when transitions and rewards depend only on the current state and action — not on history:
+$$
+P(s_{t+1}, r_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \ldots) = P(s_{t+1}, r_{t+1} \mid s_t, a_t).
+$$
+
+The agent's job: find $\pi^*$ that maximises **expected cumulative reward** over time.
+
+## The return
+
+The return from time $t$ is the (possibly discounted) sum of future rewards:
+$$
+G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1},
+$$
+where $\gamma \in [0, 1]$ is the **discount factor**. $\gamma = 1$ for finite-horizon problems; $\gamma < 1$ for infinite-horizon (ensures the sum converges even with bounded rewards).
+
+Why discount? Two reasons: mathematical (ensures convergence); modelling (future rewards are usually less valuable than immediate ones — think interest rates, mortality, the agent might not survive to collect).
+
+## Value functions
+
+Two central objects, one per viewpoint:
+
+$$
+V^\pi(s) = \mathbb{E}_\pi[G_t \mid s_t = s]
+$$
+is the **state-value**: expected return starting from $s$, then following $\pi$.
+
+$$
+Q^\pi(s, a) = \mathbb{E}_\pi[G_t \mid s_t = s, a_t = a]
+$$
+is the **action-value**: expected return taking action $a$ in state $s$, then following $\pi$.
+
+The relation: $V^\pi(s) = \sum_a \pi(a \mid s) Q^\pi(s, a)$.
+
+## The Bellman equation (teaser for Lecture 2)
+
+Values are **self-referential**. Writing out $G_t = r_{t+1} + \gamma G_{t+1}$:
+$$
+Q^\pi(s, a) = \mathbb{E}\!\left[r_{t+1} + \gamma \sum_{a'} \pi(a' \mid s_{t+1}) Q^\pi(s_{t+1}, a') \right].
+$$
+
+The **Bellman optimality** equation (for the optimal policy):
+$$
+Q^*(s, a) = \mathbb{E}\!\left[r_{t+1} + \gamma \max_{a'} Q^*(s_{t+1}, a')\right].
+$$
+
+Both are fixed-point equations. Solving them is RL's main job.
+
+## Three categorical choices
+
+**Model-based vs model-free**
+- *Model-based*: learn (or know) $P(s', r \mid s, a)$. Plan via it (value iteration, MPC).
+- *Model-free*: learn $Q$ or $\pi$ directly from samples. Covered in Lectures 3–5.
+
+**On-policy vs off-policy**
+- *On-policy*: learn about the policy you are currently executing (SARSA, REINFORCE, PPO).
+- *Off-policy*: learn about a target policy different from the behaviour policy (Q-learning, DQN).
+
+**Tabular vs function approximation**
+- *Tabular*: one entry per $(s, a)$. Only works when $|\mathcal{S}|, |\mathcal{A}|$ are small.
+- *Function approximation*: $Q_\theta(s, a)$ parametrised, often neural. Scales to huge state spaces at the cost of stability guarantees.
+
+## Why exploration is irreducible
+
+If the agent only ever executes its current best estimate, it never learns about actions it has tried a few times and (by chance) found worse. The **exploration–exploitation** trade-off has no clean "solve". Standard devices:
+
+- **$\varepsilon$-greedy**: pick a random action with probability $\varepsilon$, else $\arg\max_a Q(s, a)$.
+- **Softmax / Boltzmann**: pick action $a$ with probability $\propto \exp(Q(s, a) / \tau)$.
+- **Upper Confidence Bound (UCB)**: pick $\arg\max_a [Q(s, a) + c \sqrt{\log t / n_a}]$.
+- **Intrinsic motivation**: shape rewards with curiosity signals (information gain, prediction error).
+
+None of these solves the problem completely in the general case. Exploration is where most practical RL difficulty lives.
+
+## Next
+
+→ [Lecture 2 · Dynamic programming](02-dynamic-programming.qmd)

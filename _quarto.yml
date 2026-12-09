@@ -1,0 +1,95 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Reinforcement Learning — AIRINA Labs"
+  description: "Reinforcement Learning — a course by AIRINA Labs. MDPs, dynamic programming, TD learning, policy gradients, deep RL — with Gymnasium labs."
+  site-url: https://airina-labs.github.io/reinforcement-learning/
+  repo-url: https://github.com/AIRINA-Labs/reinforcement-learning
+  repo-actions: [edit, issue]
+  reader-mode: true
+  back-to-top-navigation: true
+  page-navigation: true
+  bread-crumbs: true
+
+  navbar:
+    background: primary
+    foreground: light
+    search: true
+    left:
+      - text: "Overview"
+        href: index.qmd
+      - text: "Lectures"
+        menu:
+          - lectures/01-the-rl-problem.qmd
+          - lectures/02-dynamic-programming.qmd
+          - lectures/03-td-learning.qmd
+          - lectures/04-policy-gradients.qmd
+          - lectures/05-deep-rl-practice.qmd
+      - text: "Labs"
+        menu:
+          - labs/01-qlearning-frozenlake.qmd
+      - text: "Resources"
+        href: resources.qmd
+      - text: "About"
+        href: about.qmd
+    right:
+      - text: "Catalogue"
+        href: https://airina-labs.github.io/courses/
+      - text: "AIRINA Labs"
+        href: https://airina-labs.github.io/AIRINA-Labs/
+      - icon: github
+        href: https://github.com/AIRINA-Labs/reinforcement-learning
+        aria-label: GitHub
+
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - text: "Overview"
+        href: index.qmd
+      - section: "Lectures"
+        contents:
+          - lectures/01-the-rl-problem.qmd
+          - lectures/02-dynamic-programming.qmd
+          - lectures/03-td-learning.qmd
+          - lectures/04-policy-gradients.qmd
+          - lectures/05-deep-rl-practice.qmd
+      - section: "Labs"
+        contents:
+          - labs/01-qlearning-frozenlake.qmd
+      - text: "Resources"
+        href: resources.qmd
+      - text: "About"
+        href: about.qmd
+
+  page-footer:
+    background: light
+    left: "Reinforcement Learning — a course by AIRINA Labs. Open-access, CC BY 4.0."
+    right:
+      - text: "Catalogue"
+        href: https://airina-labs.github.io/courses/
+      - icon: github
+        href: https://github.com/AIRINA-Labs/reinforcement-learning
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: assets/styles.css
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    code-copy: true
+    code-overflow: wrap
+    code-tools: true
+    smooth-scroll: true
+    anchor-sections: true
+    html-math-method: katex
+
+execute:
+  freeze: auto
+  echo: true
+  warning: false

@@ -1,0 +1,50 @@
+---
+title: "About this course"
+---
+
+## Scope and audience
+
+A graduate / professional course on **Reinforcement Learning**, delivered open-access by [AIRINA Labs](https://airina-labs.github.io/AIRINA-Labs/).
+
+## Prerequisites
+
+| Topic | Level needed |
+|---|---|
+| Probability | Conditional expectation, Markov chains |
+| Linear algebra | Matrices, systems $Ax=b$, eigenvalues |
+| ML | See our [ML course](https://airina-labs.github.io/machine-learning/) |
+| Deep learning | Required for Lectures 4–5 — see [DL course](https://airina-labs.github.io/deep-learning/) |
+| Python | NumPy fluent; PyTorch helpful for deep RL |
+
+## Software
+
+```bash
+pip install numpy matplotlib gymnasium stable-baselines3 torch
+```
+
+Tabular labs (first 3 lectures) run on CPU in seconds. Deep RL labs benefit from a GPU for anything beyond CartPole.
+
+## Why Gymnasium
+
+[Gymnasium](https://gymnasium.farama.org/) is the modern maintained fork of OpenAI Gym. Standard API (`env.reset()`, `env.step(action) -> obs, reward, terminated, truncated, info`), rich set of built-in environments, and compatibility with Stable-Baselines3 and the broader RL ecosystem.
+
+## Licence
+
+- Content: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code: MIT
+
+## Citation
+
+```bibtex
+@misc{airina2026rl,
+  title        = {Reinforcement Learning},
+  author       = {{AIRINA Labs}},
+  year         = {2026},
+  howpublished = {\url{https://airina-labs.github.io/reinforcement-learning/}}
+}
+```
+
+## Related
+
+- Sister sites: [DL](https://airina-labs.github.io/deep-learning/) · [ML](https://airina-labs.github.io/machine-learning/) · [NLP](https://airina-labs.github.io/nlp/) · [MLOps](https://airina-labs.github.io/mlops/) · [TDA](https://airina-labs.github.io/tda/) · [Linear Algebra with Julia](https://airina-labs.github.io/linear-algebra-julia/) · [Numerical Analysis with Python](https://airina-labs.github.io/numerical-analysis-python/)
+- [RL PDF notes (FR + EN)](https://airina-labs.github.io/courses/applied/apprentissage-renforcement/)
