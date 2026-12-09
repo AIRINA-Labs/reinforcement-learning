@@ -1,0 +1,755 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Reinforcement Learning",
+    "section": "",
+    "text": "Reinforcement learning is the setting where an agent learns a policy by acting, not by being shown labelled examples. The feedback is a scalar reward, often delayed, often sparse. The agent must balance exploration (try new actions to learn) against exploitation (use what it already knows). Two decades of theory gave us a clean mathematical framing (Markov Decision Processes, Bellman equations) and two families of algorithms (value-based and policy-based). The last decade of deep RL added neural function approximation and the ability to solve problems with huge state spaces — at the price of training stability becoming a research question in its own right.\nThis course covers the math first (MDPs → Bellman → tabular methods), then neural methods (DQN, policy gradients, actor-critic, PPO), with honest discussion of what makes RL hard in practice: reward design, sample efficiency, non-stationarity, hyperparameter brittleness.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#what-this-course-is",
+    "href": "index.html#what-this-course-is",
+    "title": "Reinforcement Learning",
+    "section": "",
+    "text": "Reinforcement learning is the setting where an agent learns a policy by acting, not by being shown labelled examples. The feedback is a scalar reward, often delayed, often sparse. The agent must balance exploration (try new actions to learn) against exploitation (use what it already knows). Two decades of theory gave us a clean mathematical framing (Markov Decision Processes, Bellman equations) and two families of algorithms (value-based and policy-based). The last decade of deep RL added neural function approximation and the ability to solve problems with huge state spaces — at the price of training stability becoming a research question in its own right.\nThis course covers the math first (MDPs → Bellman → tabular methods), then neural methods (DQN, policy gradients, actor-critic, PPO), with honest discussion of what makes RL hard in practice: reward design, sample efficiency, non-stationarity, hyperparameter brittleness.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#how-to-use-this-site",
+    "href": "index.html#how-to-use-this-site",
+    "title": "Reinforcement Learning",
+    "section": "How to use this site",
+    "text": "How to use this site\n\nLectures cover theory and intuition, with small Python snippets for each algorithm.\nLabs implement tabular and deep RL methods on Gymnasium environments.\nResources collects canonical references and the modern RL stack.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#lectures",
+    "href": "index.html#lectures",
+    "title": "Reinforcement Learning",
+    "section": "Lectures",
+    "text": "Lectures\n\n\n\n\n\n\nTitle\n\n\n\nSubtitle\n\n\n\n\n\n\n\n\n1 · The RL problem\n\n\nMDPs, policies, values, and why exploration is irreducible\n\n\n\n\n\n\n2 · Dynamic programming\n\n\nValue iteration, policy iteration, and why they’re the yardstick\n\n\n\n\n\n\n3 · Temporal-difference learning\n\n\nQ-learning, SARSA, and the ‘bootstrap from a one-step estimate’ idea\n\n\n\n\n\n\n4 · Policy gradients\n\n\nREINFORCE, actor-critic, PPO — directly parametrising the policy\n\n\n\n\n\n\n5 · Deep RL in practice\n\n\nDQN, DDPG, SAC, PPO — and why RL is harder than it looks\n\n\n\n\n\n\nNo matching items",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#labs",
+    "href": "index.html#labs",
+    "title": "Reinforcement Learning",
+    "section": "Labs",
+    "text": "Labs\n\n\n\n\n\n\nTitle\n\n\n\nSubtitle\n\n\n\n\n\n\n\n\nLab 1 · Q-learning on FrozenLake\n\n\nTabular RL end-to-end, compared against value iteration ground truth\n\n\n\n\n\n\nNo matching items",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#where-this-fits",
+    "href": "index.html#where-this-fits",
+    "title": "Reinforcement Learning",
+    "section": "Where this fits",
+    "text": "Where this fits\nOne course from the AIRINA Labs catalogue. Prerequisites:\n\nMachine Learning — supervised-learning baselines\nDeep Learning — for deep RL (lectures 5 and most research code)\nLinear Algebra with Julia — the math under value iteration and gradient methods\n\nNatural follow-ups:\n\nMLOps — RL systems in production add replay buffers, distributed rollouts, env serving\nTDA — topology of value functions and state-visitation distributions is an active research angle",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About this course",
+    "section": "",
+    "text": "A graduate / professional course on Reinforcement Learning, delivered open-access by AIRINA Labs.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#scope-and-audience",
+    "href": "about.html#scope-and-audience",
+    "title": "About this course",
+    "section": "",
+    "text": "A graduate / professional course on Reinforcement Learning, delivered open-access by AIRINA Labs.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#prerequisites",
+    "href": "about.html#prerequisites",
+    "title": "About this course",
+    "section": "Prerequisites",
+    "text": "Prerequisites\n\n\n\nTopic\nLevel needed\n\n\n\n\nProbability\nConditional expectation, Markov chains\n\n\nLinear algebra\nMatrices, systems Ax=b, eigenvalues\n\n\nML\nSee our ML course\n\n\nDeep learning\nRequired for Lectures 4–5 — see DL course\n\n\nPython\nNumPy fluent; PyTorch helpful for deep RL",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#software",
+    "href": "about.html#software",
+    "title": "About this course",
+    "section": "Software",
+    "text": "Software\npip install numpy matplotlib gymnasium stable-baselines3 torch\nTabular labs (first 3 lectures) run on CPU in seconds. Deep RL labs benefit from a GPU for anything beyond CartPole.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#why-gymnasium",
+    "href": "about.html#why-gymnasium",
+    "title": "About this course",
+    "section": "Why Gymnasium",
+    "text": "Why Gymnasium\nGymnasium is the modern maintained fork of OpenAI Gym. Standard API (env.reset(), env.step(action) -&gt; obs, reward, terminated, truncated, info), rich set of built-in environments, and compatibility with Stable-Baselines3 and the broader RL ecosystem.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#licence",
+    "href": "about.html#licence",
+    "title": "About this course",
+    "section": "Licence",
+    "text": "Licence\n\nContent: CC BY 4.0\nCode: MIT",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#citation",
+    "href": "about.html#citation",
+    "title": "About this course",
+    "section": "Citation",
+    "text": "Citation\n@misc{airina2026rl,\n  title        = {Reinforcement Learning},\n  author       = {{AIRINA Labs}},\n  year         = {2026},\n  howpublished = {\\url{https://airina-labs.github.io/reinforcement-learning/}}\n}",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#related",
+    "href": "about.html#related",
+    "title": "About this course",
+    "section": "Related",
+    "text": "Related\n\nSister sites: DL · ML · NLP · MLOps · TDA · Linear Algebra with Julia · Numerical Analysis with Python\nRL PDF notes (FR + EN)",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html",
+    "href": "lectures/01-the-rl-problem.html",
+    "title": "1 · The RL problem",
+    "section": "",
+    "text": "An agent interacts with an environment in discrete time steps. At each step t:\n\nEnvironment is in state s_t \\in \\mathcal{S}.\nAgent chooses action a_t \\in \\mathcal{A} according to its policy \\pi(a \\mid s).\nEnvironment transitions to s_{t+1} and returns reward r_{t+1}.\n\nThis process is a Markov Decision Process (MDP) when transitions and rewards depend only on the current state and action — not on history: \nP(s_{t+1}, r_{t+1} \\mid s_t, a_t, s_{t-1}, a_{t-1}, \\ldots) = P(s_{t+1}, r_{t+1} \\mid s_t, a_t).\n\nThe agent’s job: find \\pi^* that maximises expected cumulative reward over time.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#the-setup",
+    "href": "lectures/01-the-rl-problem.html#the-setup",
+    "title": "1 · The RL problem",
+    "section": "",
+    "text": "An agent interacts with an environment in discrete time steps. At each step t:\n\nEnvironment is in state s_t \\in \\mathcal{S}.\nAgent chooses action a_t \\in \\mathcal{A} according to its policy \\pi(a \\mid s).\nEnvironment transitions to s_{t+1} and returns reward r_{t+1}.\n\nThis process is a Markov Decision Process (MDP) when transitions and rewards depend only on the current state and action — not on history: \nP(s_{t+1}, r_{t+1} \\mid s_t, a_t, s_{t-1}, a_{t-1}, \\ldots) = P(s_{t+1}, r_{t+1} \\mid s_t, a_t).\n\nThe agent’s job: find \\pi^* that maximises expected cumulative reward over time.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#the-return",
+    "href": "lectures/01-the-rl-problem.html#the-return",
+    "title": "1 · The RL problem",
+    "section": "The return",
+    "text": "The return\nThe return from time t is the (possibly discounted) sum of future rewards: \nG_t = \\sum_{k=0}^{\\infty} \\gamma^k r_{t+k+1},\n where \\gamma \\in [0, 1] is the discount factor. \\gamma = 1 for finite-horizon problems; \\gamma &lt; 1 for infinite-horizon (ensures the sum converges even with bounded rewards).\nWhy discount? Two reasons: mathematical (ensures convergence); modelling (future rewards are usually less valuable than immediate ones — think interest rates, mortality, the agent might not survive to collect).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#value-functions",
+    "href": "lectures/01-the-rl-problem.html#value-functions",
+    "title": "1 · The RL problem",
+    "section": "Value functions",
+    "text": "Value functions\nTwo central objects, one per viewpoint:\n\nV^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid s_t = s]\n is the state-value: expected return starting from s, then following \\pi.\n\nQ^\\pi(s, a) = \\mathbb{E}_\\pi[G_t \\mid s_t = s, a_t = a]\n is the action-value: expected return taking action a in state s, then following \\pi.\nThe relation: V^\\pi(s) = \\sum_a \\pi(a \\mid s) Q^\\pi(s, a).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#the-bellman-equation-teaser-for-lecture-2",
+    "href": "lectures/01-the-rl-problem.html#the-bellman-equation-teaser-for-lecture-2",
+    "title": "1 · The RL problem",
+    "section": "The Bellman equation (teaser for Lecture 2)",
+    "text": "The Bellman equation (teaser for Lecture 2)\nValues are self-referential. Writing out G_t = r_{t+1} + \\gamma G_{t+1}: \nQ^\\pi(s, a) = \\mathbb{E}\\!\\left[r_{t+1} + \\gamma \\sum_{a'} \\pi(a' \\mid s_{t+1}) Q^\\pi(s_{t+1}, a') \\right].\n\nThe Bellman optimality equation (for the optimal policy): \nQ^*(s, a) = \\mathbb{E}\\!\\left[r_{t+1} + \\gamma \\max_{a'} Q^*(s_{t+1}, a')\\right].\n\nBoth are fixed-point equations. Solving them is RL’s main job.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#three-categorical-choices",
+    "href": "lectures/01-the-rl-problem.html#three-categorical-choices",
+    "title": "1 · The RL problem",
+    "section": "Three categorical choices",
+    "text": "Three categorical choices\nModel-based vs model-free - Model-based: learn (or know) P(s', r \\mid s, a). Plan via it (value iteration, MPC). - Model-free: learn Q or \\pi directly from samples. Covered in Lectures 3–5.\nOn-policy vs off-policy - On-policy: learn about the policy you are currently executing (SARSA, REINFORCE, PPO). - Off-policy: learn about a target policy different from the behaviour policy (Q-learning, DQN).\nTabular vs function approximation - Tabular: one entry per (s, a). Only works when |\\mathcal{S}|, |\\mathcal{A}| are small. - Function approximation: Q_\\theta(s, a) parametrised, often neural. Scales to huge state spaces at the cost of stability guarantees.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#why-exploration-is-irreducible",
+    "href": "lectures/01-the-rl-problem.html#why-exploration-is-irreducible",
+    "title": "1 · The RL problem",
+    "section": "Why exploration is irreducible",
+    "text": "Why exploration is irreducible\nIf the agent only ever executes its current best estimate, it never learns about actions it has tried a few times and (by chance) found worse. The exploration–exploitation trade-off has no clean “solve”. Standard devices:\n\n\\varepsilon-greedy: pick a random action with probability \\varepsilon, else \\arg\\max_a Q(s, a).\nSoftmax / Boltzmann: pick action a with probability \\propto \\exp(Q(s, a) / \\tau).\nUpper Confidence Bound (UCB): pick \\arg\\max_a [Q(s, a) + c \\sqrt{\\log t / n_a}].\nIntrinsic motivation: shape rewards with curiosity signals (information gain, prediction error).\n\nNone of these solves the problem completely in the general case. Exploration is where most practical RL difficulty lives.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#next",
+    "href": "lectures/01-the-rl-problem.html#next",
+    "title": "1 · The RL problem",
+    "section": "Next",
+    "text": "Next\n→ Lecture 2 · Dynamic programming",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html",
+    "href": "lectures/04-policy-gradients.html",
+    "title": "4 · Policy gradients",
+    "section": "",
+    "text": "WarningStatus\n\n\n\nDraft outline — expanding with full derivation and PPO snippet.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#the-alternative-viewpoint",
+    "href": "lectures/04-policy-gradients.html#the-alternative-viewpoint",
+    "title": "4 · Policy gradients",
+    "section": "The alternative viewpoint",
+    "text": "The alternative viewpoint\nValue-based methods learn Q^* and extract a policy. Policy gradient methods parametrise the policy directly \\pi_\\theta(a \\mid s) and improve \\theta by gradient ascent on expected return: \nJ(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\sum_{t=0}^{T} \\gamma^t r_t\\right].\n\nThe miracle: even though the distribution over trajectories depends on \\theta, we can still compute \\nabla_\\theta J via the policy gradient theorem: \n\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot G_t\\right].",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#reinforce",
+    "href": "lectures/04-policy-gradients.html#reinforce",
+    "title": "4 · Policy gradients",
+    "section": "REINFORCE",
+    "text": "REINFORCE\nThe simplest policy-gradient algorithm. Run a full episode, compute the return, update: \n\\theta \\leftarrow \\theta + \\alpha \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot G_t.\n\nConverges, but variance is enormous (the return G_t depends on everything that happens after step t, most of which is random).\nVariance reduction: subtract a baseline b(s_t) that doesn’t depend on the action. \n\\theta \\leftarrow \\theta + \\alpha \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot (G_t - b(s_t)).\n\nThe optimal baseline is V^\\pi(s_t). This leads to actor-critic.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#actor-critic",
+    "href": "lectures/04-policy-gradients.html#actor-critic",
+    "title": "4 · Policy gradients",
+    "section": "Actor-critic",
+    "text": "Actor-critic\nTwo networks:\n\nActor: policy \\pi_\\theta(a \\mid s), updated via policy gradient.\nCritic: value estimate V_\\phi(s), updated via TD learning.\n\nUse the critic’s value as the baseline; use the TD error \\delta_t = r_t + \\gamma V_\\phi(s_{t+1}) - V_\\phi(s_t) as an estimate of the advantage A(s_t, a_t) = Q(s_t, a_t) - V(s_t).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#proximal-policy-optimization-ppo",
+    "href": "lectures/04-policy-gradients.html#proximal-policy-optimization-ppo",
+    "title": "4 · Policy gradients",
+    "section": "Proximal Policy Optimization (PPO)",
+    "text": "Proximal Policy Optimization (PPO)\nThe modern workhorse. PPO’s core insight: when you update \\theta, don’t move the policy too far from the data-collection policy — otherwise the gradient estimate becomes biased. PPO enforces this via a clipped surrogate objective: \nL^{\\text{CLIP}}(\\theta) = \\mathbb{E}_t\\!\\left[\\min\\!\\left(r_t(\\theta) \\hat{A}_t, \\ \\text{clip}(r_t(\\theta), 1-\\varepsilon, 1+\\varepsilon) \\hat{A}_t\\right)\\right]\n where r_t(\\theta) = \\pi_\\theta(a_t \\mid s_t) / \\pi_{\\theta_{\\text{old}}}(a_t \\mid s_t) is the importance ratio and \\hat{A}_t is an advantage estimate (often via Generalised Advantage Estimation — GAE).\nPPO became the default because:\n\nSimple to implement. No second-order gradients, no trust-region solver.\nRobust to hyperparameters. Works out-of-the-box with reasonable defaults.\nScales. Used in AlphaStar, OpenAI Five, InstructGPT RLHF.\n\nReach for Stable-Baselines3’s PPO implementation unless you have a specific reason to roll your own:\nfrom stable_baselines3 import PPO\nimport gymnasium as gym\n\nenv = gym.make(\"CartPole-v1\")\nmodel = PPO(\"MlpPolicy\", env, verbose=1)\nmodel.learn(total_timesteps=100_000)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#next",
+    "href": "lectures/04-policy-gradients.html#next",
+    "title": "4 · Policy gradients",
+    "section": "Next",
+    "text": "Next\n→ Lecture 5 · Deep RL in practice",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html",
+    "href": "lectures/05-deep-rl-practice.html",
+    "title": "5 · Deep RL in practice",
+    "section": "",
+    "text": "WarningStatus\n\n\n\nDraft outline — expanding with implementation gotchas.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#deep-rl-algorithm-map",
+    "href": "lectures/05-deep-rl-practice.html#deep-rl-algorithm-map",
+    "title": "5 · Deep RL in practice",
+    "section": "Deep RL algorithm map",
+    "text": "Deep RL algorithm map\n\n\n\n\n\n\n\n\n\nAlgorithm\nAction space\nOn/off-policy\nFamily\n\n\n\n\nDQN\nDiscrete\nOff-policy\nValue-based\n\n\nDouble DQN, Rainbow\nDiscrete\nOff-policy\nValue-based + improvements\n\n\nDDPG, TD3\nContinuous\nOff-policy\nDeterministic actor-critic\n\n\nA2C, A3C\nBoth\nOn-policy\nActor-critic\n\n\nPPO\nBoth\nOn-policy\nTrust-region-ish actor-critic\n\n\nSAC\nContinuous\nOff-policy\nMaximum-entropy actor-critic\n\n\n\nModern defaults:\n\nDiscrete actions, Atari / grid: DQN variant or PPO.\nContinuous actions, robotics / control: SAC or PPO.\nAny-domain safe default: PPO.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#the-three-sources-of-instability",
+    "href": "lectures/05-deep-rl-practice.html#the-three-sources-of-instability",
+    "title": "5 · Deep RL in practice",
+    "section": "The three sources of instability",
+    "text": "The three sources of instability\n\n1. Deadly triad\nFunction approximation + off-policy learning + bootstrapping = divergence (Sutton’s “deadly triad”). DQN mitigates with:\n\nExperience replay: store transitions, sample random batches — breaks correlation and makes learning nearly i.i.d.\nTarget network: use a frozen copy Q_{\\theta^-} for the TD target, synchronised every N steps — stabilises the target.\n\n\n\n2. Non-stationarity\nBoth the data distribution (because the policy changes) and the target (because Q or V changes) move during training. Methods that assume i.i.d. data (supervised learning intuitions) silently fail.\n\n\n3. Hyperparameter brittleness\nRL training is notoriously fragile. Reported numbers in papers often average over many seeds because any single run can diverge, oscillate, or get stuck. Classical example: from the Henderson et al. paper “Deep Reinforcement Learning That Matters” (2017), the same PPO on the same environment gave wildly different results across 5 random seeds.\nMitigation: run ≥5 seeds; report mean + CI; sanity check against a stable baseline from Stable-Baselines3.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#the-reward-design-trap",
+    "href": "lectures/05-deep-rl-practice.html#the-reward-design-trap",
+    "title": "5 · Deep RL in practice",
+    "section": "The reward-design trap",
+    "text": "The reward-design trap\nFor most non-game environments, reward shaping is where you spend most of the project’s time. A dense, well-shaped reward trains in hours. A sparse reward may never train at all.\nThree red flags that your reward is wrong:\n\nReward hacking: agent finds a trajectory that maximises reward without solving the task. Famous: CoastRunners agent learning to drive in circles collecting power-ups instead of racing.\nDelayed credit assignment: positive reward only at episode end — the agent can’t tell which action mattered.\nLocal optima: a plausible but wrong behaviour collects moderate reward. The agent settles.\n\nDesign rewards that are:\n\nDense when possible.\nShaped from intermediate goals, not just the terminal state.\nRobust to the agent’s attempt to game them — think like an adversary.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#the-practical-pipeline",
+    "href": "lectures/05-deep-rl-practice.html#the-practical-pipeline",
+    "title": "5 · Deep RL in practice",
+    "section": "The practical pipeline",
+    "text": "The practical pipeline\n\nStart with Stable-Baselines3’s PPO + default hyperparameters on your environment.\nIf PPO doesn’t train, suspect the reward first, the environment second, the algorithm last.\nRun 5 seeds. Report mean ± std.\nCompare to a scripted baseline (random policy, heuristic policy) — your RL agent should beat both by a margin.\nIf you need better than PPO, try SAC (continuous) or DQN variants (discrete).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#return",
+    "href": "lectures/05-deep-rl-practice.html#return",
+    "title": "5 · Deep RL in practice",
+    "section": "Return",
+    "text": "Return\nTo course home · or try Lab 1 · Q-learning on FrozenLake",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html",
+    "href": "lectures/03-td-learning.html",
+    "title": "3 · Temporal-difference learning",
+    "section": "",
+    "text": "Model-based methods need P(s', r \\mid s, a). TD methods need only the ability to sample (s, a, r, s') tuples — one step at a time, from interacting with the environment. This is what “model-free” means.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#the-leap-no-model-needed",
+    "href": "lectures/03-td-learning.html#the-leap-no-model-needed",
+    "title": "3 · Temporal-difference learning",
+    "section": "",
+    "text": "Model-based methods need P(s', r \\mid s, a). TD methods need only the ability to sample (s, a, r, s') tuples — one step at a time, from interacting with the environment. This is what “model-free” means.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#the-td0-update",
+    "href": "lectures/03-td-learning.html#the-td0-update",
+    "title": "3 · Temporal-difference learning",
+    "section": "The TD(0) update",
+    "text": "The TD(0) update\nGiven a transition (s, a, r, s'), update the value estimate toward the TD target r + \\gamma V(s'): \nV(s) \\leftarrow V(s) + \\alpha \\big[ r + \\gamma V(s') - V(s) \\big].\n\nThe quantity in brackets is the TD error. This update is “bootstrapping” — we use the current estimate V(s') to improve V(s). That’s what makes it sample-efficient.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#q-learning-off-policy",
+    "href": "lectures/03-td-learning.html#q-learning-off-policy",
+    "title": "3 · Temporal-difference learning",
+    "section": "Q-learning (off-policy)",
+    "text": "Q-learning (off-policy)\nLearn the action-value directly, always update toward the best next action: \nQ(s, a) \\leftarrow Q(s, a) + \\alpha \\big[ r + \\gamma \\max_{a'} Q(s', a') - Q(s, a) \\big].\n\nOff-policy: the target uses \\max_{a'}, independent of the behaviour policy used to collect the data. So you can explore with \\varepsilon-greedy and still learn Q^*.\ndef q_learning(env, episodes=5000, alpha=0.1, gamma=0.99, eps=0.1):\n    Q = np.zeros((env.observation_space.n, env.action_space.n))\n    for _ in range(episodes):\n        s, _ = env.reset()\n        done = False\n        while not done:\n            a = np.random.randint(env.action_space.n) if np.random.rand() &lt; eps \\\n                else int(np.argmax(Q[s]))\n            s2, r, terminated, truncated, _ = env.step(a)\n            done = terminated or truncated\n            Q[s, a] += alpha * (r + gamma * np.max(Q[s2]) - Q[s, a])\n            s = s2\n    return Q",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#sarsa-on-policy",
+    "href": "lectures/03-td-learning.html#sarsa-on-policy",
+    "title": "3 · Temporal-difference learning",
+    "section": "SARSA (on-policy)",
+    "text": "SARSA (on-policy)\nSame idea, but update toward the action actually taken next: \nQ(s, a) \\leftarrow Q(s, a) + \\alpha \\big[ r + \\gamma Q(s', a') - Q(s, a) \\big]\n where a' is the next action under the current policy.\nOn-policy: learns Q^\\pi for the policy including its exploration. Safer in problems where exploring is costly (SARSA learns to avoid the cliff; Q-learning might ignore it because the greedy policy doesn’t go there).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#which-to-pick",
+    "href": "lectures/03-td-learning.html#which-to-pick",
+    "title": "3 · Temporal-difference learning",
+    "section": "Which to pick",
+    "text": "Which to pick\n\n\n\nContext\nPrefer\n\n\n\n\nCan afford mistakes during learning (simulation)\nQ-learning\n\n\nCostly exploration (real-world, physical system)\nSARSA\n\n\nNeed to re-use old data\nQ-learning (off-policy)\n\n\nConverge faster on-policy\nExpected SARSA (hybrid)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#convergence",
+    "href": "lectures/03-td-learning.html#convergence",
+    "title": "3 · Temporal-difference learning",
+    "section": "Convergence",
+    "text": "Convergence\nBoth converge to Q^* under standard conditions (infinitely many visits to every (s, a), decreasing learning rates). In practice:\n\nConstant \\alpha works fine with enough episodes.\nDecay \\varepsilon from 1.0 toward a small floor (e.g., 0.01) over training.\nVisit every state-action enough times — this is the exploration problem.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#from-tabular-to-function-approximation",
+    "href": "lectures/03-td-learning.html#from-tabular-to-function-approximation",
+    "title": "3 · Temporal-difference learning",
+    "section": "From tabular to function approximation",
+    "text": "From tabular to function approximation\nNeither Q-learning nor SARSA assumed a particular representation of Q. Replace the table with a neural network Q_\\theta(s, a) and run the same updates by gradient descent on the TD error squared. That’s DQN. Comes with stability caveats (experience replay, target networks) covered in Lecture 5.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/03-td-learning.html#next",
+    "href": "lectures/03-td-learning.html#next",
+    "title": "3 · Temporal-difference learning",
+    "section": "Next",
+    "text": "Next\n→ Lecture 4 · Policy gradients · or try Lab 1 · Q-learning on FrozenLake",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/02-dynamic-programming.html",
+    "href": "lectures/02-dynamic-programming.html",
+    "title": "2 · Dynamic programming",
+    "section": "",
+    "text": "Assume we know P(s', r \\mid s, a) exactly and the state space is small enough to enumerate. Nothing to learn, just compute Q^* or V^* from first principles. Called planning rather than learning, but the methods carry over.\nWhy cover it: value iteration and policy iteration converge provably and give us ground truth to compare learned methods against. Every RL textbook uses them as the yardstick.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Dynamic programming"
+    ]
+  },
+  {
+    "objectID": "lectures/02-dynamic-programming.html#the-model-based-setting",
+    "href": "lectures/02-dynamic-programming.html#the-model-based-setting",
+    "title": "2 · Dynamic programming",
+    "section": "",
+    "text": "Assume we know P(s', r \\mid s, a) exactly and the state space is small enough to enumerate. Nothing to learn, just compute Q^* or V^* from first principles. Called planning rather than learning, but the methods carry over.\nWhy cover it: value iteration and policy iteration converge provably and give us ground truth to compare learned methods against. Every RL textbook uses them as the yardstick.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Dynamic programming"
+    ]
+  },
+  {
+    "objectID": "lectures/02-dynamic-programming.html#value-iteration",
+    "href": "lectures/02-dynamic-programming.html#value-iteration",
+    "title": "2 · Dynamic programming",
+    "section": "Value iteration",
+    "text": "Value iteration\nRepeatedly apply the Bellman optimality operator: \nV_{k+1}(s) = \\max_a \\sum_{s', r} P(s', r \\mid s, a) \\big[ r + \\gamma V_k(s') \\big].\n\nStarting from any V_0, this converges geometrically to V^* (contraction rate \\gamma). Then extract the greedy policy: \n\\pi^*(s) = \\arg\\max_a \\sum_{s', r} P(s', r \\mid s, a) \\big[ r + \\gamma V^*(s') \\big].\n\nimport numpy as np\n\ndef value_iteration(P, R, gamma=0.99, tol=1e-8, max_iter=10_000):\n    \"\"\"\n    P: transition tensor, shape (S, A, S)\n    R: reward tensor,     shape (S, A, S)  or  (S, A)\n    \"\"\"\n    S, A, _ = P.shape\n    V = np.zeros(S)\n    for _ in range(max_iter):\n        Q = np.einsum(\"sat,sat-&gt;sa\", P, R + gamma * V[None, None, :])\n        V_new = Q.max(axis=1)\n        if np.max(np.abs(V_new - V)) &lt; tol:\n            V = V_new\n            break\n        V = V_new\n    pi = Q.argmax(axis=1)\n    return V, pi\nConvergence: \\|V_{k+1} - V^*\\|_\\infty \\le \\gamma \\|V_k - V^*\\|_\\infty. In 100 iterations at \\gamma = 0.99, the error shrinks by 0.99^{100} \\approx 0.37. Discount factors close to 1 → slower convergence.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Dynamic programming"
+    ]
+  },
+  {
+    "objectID": "lectures/02-dynamic-programming.html#policy-iteration",
+    "href": "lectures/02-dynamic-programming.html#policy-iteration",
+    "title": "2 · Dynamic programming",
+    "section": "Policy iteration",
+    "text": "Policy iteration\nAlternate two phases:\n\nPolicy evaluation: given \\pi, compute V^\\pi by solving the linear system V^\\pi = R^\\pi + \\gamma P^\\pi V^\\pi exactly (or iteratively).\nPolicy improvement: \\pi'(s) = \\arg\\max_a Q^\\pi(s, a).\n\nRepeat until the policy stops changing. Usually converges in very few iterations (often &lt; 20 even for large MDPs), but each iteration requires solving a linear system.\nWhich to prefer: value iteration when the state space is modest (one matrix operation per step). Policy iteration when state is large but policies have few distinct actions (fewer total iterations outweighs the linear-solve cost).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Dynamic programming"
+    ]
+  },
+  {
+    "objectID": "lectures/02-dynamic-programming.html#why-this-doesnt-scale",
+    "href": "lectures/02-dynamic-programming.html#why-this-doesnt-scale",
+    "title": "2 · Dynamic programming",
+    "section": "Why this doesn’t scale",
+    "text": "Why this doesn’t scale\nValue / policy iteration need the model P and iterate over every state. When |\\mathcal{S}| = 10^{10} (a reasonable chessboard) or |\\mathcal{S}| = \\infty (continuous state), they cannot run. This is why model-free methods (next lecture) exist.\nBut: for small MDPs — grid worlds, FrozenLake, toy inventory problems — value iteration gives the exact answer and makes a great reference for your learning algorithms.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Dynamic programming"
+    ]
+  },
+  {
+    "objectID": "lectures/02-dynamic-programming.html#next",
+    "href": "lectures/02-dynamic-programming.html#next",
+    "title": "2 · Dynamic programming",
+    "section": "Next",
+    "text": "Next\n→ Lecture 3 · TD learning (model-free)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Dynamic programming"
+    ]
+  },
+  {
+    "objectID": "resources.html",
+    "href": "resources.html",
+    "title": "Resources",
+    "section": "",
+    "text": "Sutton & Barto, Reinforcement Learning: An Introduction (2nd ed., 2018). Free PDF: http://incompleteideas.net/book/the-book-2nd.html. The RL textbook. Read it.\nSzepesvári, Algorithms for Reinforcement Learning (Morgan & Claypool, 2010). Free: https://sites.ualberta.ca/~szepesva/RLBook.html. Short, more mathematical.\nMnih et al., Playing Atari with Deep Reinforcement Learning (2013). The DQN paper that started deep RL.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#canonical-textbooks",
+    "href": "resources.html#canonical-textbooks",
+    "title": "Resources",
+    "section": "",
+    "text": "Sutton & Barto, Reinforcement Learning: An Introduction (2nd ed., 2018). Free PDF: http://incompleteideas.net/book/the-book-2nd.html. The RL textbook. Read it.\nSzepesvári, Algorithms for Reinforcement Learning (Morgan & Claypool, 2010). Free: https://sites.ualberta.ca/~szepesva/RLBook.html. Short, more mathematical.\nMnih et al., Playing Atari with Deep Reinforcement Learning (2013). The DQN paper that started deep RL.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#papers-worth-reading-by-era",
+    "href": "resources.html#papers-worth-reading-by-era",
+    "title": "Resources",
+    "section": "Papers worth reading (by era)",
+    "text": "Papers worth reading (by era)\nFoundations: - Watkins (1989) — Q-learning - Williams (1992) — REINFORCE - Mnih et al. (2013, 2015) — DQN\nDeep RL mainstream: - Mnih et al. (2016) — A3C - Lillicrap et al. (2015) — DDPG - Schulman et al. (2017) — PPO - Haarnoja et al. (2018) — SAC - Fujimoto, Hoof, Meger (2018) — TD3\nModern directions: - Henderson et al. (2017) — “Deep Reinforcement Learning That Matters” (reproducibility) - Schulman et al. (2017) — GAE - Hessel et al. (2017) — Rainbow DQN - Ouyang et al. (2022) — InstructGPT / RLHF",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#python-stack",
+    "href": "resources.html#python-stack",
+    "title": "Resources",
+    "section": "Python stack",
+    "text": "Python stack\n\n\n\n\n\n\n\nPackage\nRole\n\n\n\n\ngymnasium\nModern Gym (environment API)\n\n\nstable-baselines3\nReference implementations of DQN/PPO/SAC/A2C/TD3\n\n\ncleanrl\nSingle-file, pedagogical implementations of each algorithm\n\n\nrllib (Ray)\nDistributed RL at scale\n\n\npettingzoo\nMulti-agent environments\n\n\nminigrid, atari-py\nStandard benchmark suites\n\n\n\nRecommended starter stack: Gymnasium + Stable-Baselines3 for applied work; CleanRL when you need to read and modify the algorithm code.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#environments-to-practice-on",
+    "href": "resources.html#environments-to-practice-on",
+    "title": "Resources",
+    "section": "Environments to practice on",
+    "text": "Environments to practice on\n\n\n\n\n\n\n\nEnvironment\nWhy\n\n\n\n\nFrozenLake / Taxi\nTabular — exact ground truth via value iteration\n\n\nCartPole / Acrobot\nClassic control, fast to train, good for DQN/PPO testing\n\n\nLunarLander\nContinuous-reward challenge, good for SAC\n\n\nAtari (ALE)\nPixels-to-actions deep RL benchmark\n\n\nMuJoCo (HalfCheetah, Humanoid)\nContinuous-control benchmark\n\n\nMiniGrid / BabyAI\nHierarchical RL and language grounding\n\n\nPettingZoo\nMulti-agent (chess, Hanabi, MPE)",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#related-airina-courses",
+    "href": "resources.html#related-airina-courses",
+    "title": "Resources",
+    "section": "Related AIRINA courses",
+    "text": "Related AIRINA courses\n\nDeep Learning — prereq for Lectures 4–5\nMachine Learning — foundations\nMLOps — productionising RL has its own pains\nTDA — value-function topology is an active research direction",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#suggested-exercise-sequence",
+    "href": "resources.html#suggested-exercise-sequence",
+    "title": "Resources",
+    "section": "Suggested exercise sequence",
+    "text": "Suggested exercise sequence\n\nReproduce Lab 1 (tabular Q-learning on FrozenLake). Add SARSA alongside — compare behaviour in slippery regime.\nImplement DQN on CartPole from scratch (~200 lines). Compare to Stable-Baselines3’s DQN.\nUse Stable-Baselines3’s PPO on LunarLander. Visualise the trained policy.\nTrain SAC on HalfCheetah (requires MuJoCo). Compare sample efficiency vs PPO.\nReward-shaping exercise: take Sparse-MountainCar, design a reward that trains, and defend your choice.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html",
+    "href": "labs/01-qlearning-frozenlake.html",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "",
+    "text": "Implement Q-learning from scratch on FrozenLake-v1 (a 4×4 grid world with slippery dynamics). Compare to the exact optimal policy computed by value iteration — the tabular RL yardstick. By the end you should see the learned Q converge to the ground-truth Q^* and the learned policy match \\pi^* almost everywhere.\nRuns in ~30 seconds on CPU.",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#goal",
+    "href": "labs/01-qlearning-frozenlake.html#goal",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "",
+    "text": "Implement Q-learning from scratch on FrozenLake-v1 (a 4×4 grid world with slippery dynamics). Compare to the exact optimal policy computed by value iteration — the tabular RL yardstick. By the end you should see the learned Q converge to the ground-truth Q^* and the learned policy match \\pi^* almost everywhere.\nRuns in ~30 seconds on CPU.",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#setup",
+    "href": "labs/01-qlearning-frozenlake.html#setup",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "1. Setup",
+    "text": "1. Setup\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport gymnasium as gym\n\nrng = np.random.default_rng(42)\nenv = gym.make(\"FrozenLake-v1\", is_slippery=True)\nprint(f\"States: {env.observation_space.n}, actions: {env.action_space.n}\")\nFrozenLake-v1 has 16 states (a 4×4 grid) and 4 actions (↑↓←→). Slippery means each action succeeds with probability 1/3 and slides to a side with 1/3 each — a genuine MDP, not deterministic.",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#ground-truth-via-value-iteration",
+    "href": "labs/01-qlearning-frozenlake.html#ground-truth-via-value-iteration",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "2. Ground truth via value iteration",
+    "text": "2. Ground truth via value iteration\nExtract the transition and reward tensors from the environment, run value iteration until convergence:\ndef build_PR(env):\n    S, A = env.observation_space.n, env.action_space.n\n    P = np.zeros((S, A, S))\n    R = np.zeros((S, A, S))\n    for s in range(S):\n        for a in range(A):\n            for prob, s_next, reward, done in env.unwrapped.P[s][a]:\n                P[s, a, s_next] += prob\n                R[s, a, s_next] += reward\n    return P, R\n\ndef value_iteration(P, R, gamma=0.99, tol=1e-10, max_iter=10_000):\n    S, A, _ = P.shape\n    V = np.zeros(S)\n    for _ in range(max_iter):\n        Q = np.einsum(\"sat,sat-&gt;sa\", P, R + gamma * V[None, None, :])\n        V_new = Q.max(axis=1)\n        if np.max(np.abs(V_new - V)) &lt; tol:\n            V = V_new\n            break\n        V = V_new\n    pi = Q.argmax(axis=1)\n    return Q, V, pi\n\nP, R = build_PR(env)\nQ_star, V_star, pi_star = value_iteration(P, R, gamma=0.99)\nprint(f\"Optimal value at start: {V_star[0]:.4f}\")\nExpected: V^*(s_0) \\approx 0.82. That’s the probability of reaching the goal under \\pi^*.",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#q-learning",
+    "href": "labs/01-qlearning-frozenlake.html#q-learning",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "3. Q-learning",
+    "text": "3. Q-learning\ndef q_learning(env, episodes=20_000, alpha=0.1, gamma=0.99,\n               eps_start=1.0, eps_end=0.01, eps_decay=10_000, seed=42):\n    rng = np.random.default_rng(seed)\n    Q = np.zeros((env.observation_space.n, env.action_space.n))\n    returns = []\n    for ep in range(episodes):\n        eps = max(eps_end, eps_start - ep / eps_decay)   # linear decay\n        s, _ = env.reset(seed=int(rng.integers(0, 2**31)))\n        total_r = 0.0\n        done = False\n        while not done:\n            a = int(rng.integers(env.action_space.n)) if rng.random() &lt; eps \\\n                else int(np.argmax(Q[s]))\n            s2, r, terminated, truncated, _ = env.step(a)\n            done = terminated or truncated\n            Q[s, a] += alpha * (r + gamma * np.max(Q[s2]) - Q[s, a])\n            s = s2\n            total_r += r\n        returns.append(total_r)\n    return Q, returns\n\nQ_learn, returns = q_learning(env, episodes=20_000)",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#compare-to-ground-truth",
+    "href": "labs/01-qlearning-frozenlake.html#compare-to-ground-truth",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "4. Compare to ground truth",
+    "text": "4. Compare to ground truth\n# How close is the learned Q to Q*?\nerr = np.abs(Q_learn - Q_star).max()\nprint(f\"Max |Q_learn - Q*|: {err:.4f}\")\n\n# Does the learned greedy policy match π*?\npi_learn = np.argmax(Q_learn, axis=1)\nagree = (pi_learn == pi_star).mean()\nprint(f\"Policy agreement with π*: {agree:.2%}\")\n\n# Rolling average return — smoother learning curve\nwindow = 500\navg = np.convolve(returns, np.ones(window) / window, mode=\"valid\")\n\nplt.figure(figsize=(8, 4))\nplt.plot(avg)\nplt.xlabel(\"Episode\")\nplt.ylabel(f\"Return (rolling avg over {window})\")\nplt.title(\"Q-learning on FrozenLake\")\nplt.grid(alpha=0.3)\nExpected after 20k episodes:\n\n|Q_learn - Q*| &lt; 0.05 on most entries\nPolicy agreement with \\pi^* &gt; 90%\nRolling average return trending toward V^*(s_0) \\approx 0.82",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#visualise-the-policy",
+    "href": "labs/01-qlearning-frozenlake.html#visualise-the-policy",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "5. Visualise the policy",
+    "text": "5. Visualise the policy\narrows = [\"←\", \"↓\", \"→\", \"↑\"]\ngoal = 15; holes = {5, 7, 11, 12}\n\nfor i in range(16):\n    cell = \"G \" if i == goal else (\"H \" if i in holes else arrows[pi_learn[i]] + \" \")\n    print(cell, end=\"\\n\" if (i + 1) % 4 == 0 else \"\")",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#try-this",
+    "href": "labs/01-qlearning-frozenlake.html#try-this",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "Try this",
+    "text": "Try this\n\nCut episodes=20_000 to 5_000. How much does policy-agreement drop?\nSet eps_end=0.5 (fail to decay exploration). What happens to the final policy?\nSwap FrozenLake-v1 for is_slippery=False (deterministic). Does Q-learning converge faster?\nScale up to FrozenLake-8x8. Compare convergence rate.",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  },
+  {
+    "objectID": "labs/01-qlearning-frozenlake.html#next-lab-coming-soon",
+    "href": "labs/01-qlearning-frozenlake.html#next-lab-coming-soon",
+    "title": "Lab 1 · Q-learning on FrozenLake",
+    "section": "Next lab (coming soon)",
+    "text": "Next lab (coming soon)\nDQN on CartPole — moving from tabular to function approximation, with experience replay and a target network.",
+    "crumbs": [
+      "Overview",
+      "Labs",
+      "Lab 1 · Q-learning on FrozenLake"
+    ]
+  }
+]
