@@ -1,0 +1,346 @@
+---
+title: "Exercises"
+subtitle: "A 12-item bank across the 5 lectures and the FrozenLake lab. Click *Random exercise* to draw one."
+author: "AIRINA Labs"
+date: last-modified
+---
+
+The exercises are graded **easy** / **medium** / **hard** and tagged by lecture. Solutions sit behind an expandable *Show solution* fold — try to write yours down first. Items marked **open** have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.
+
+::: {.exercise-controls}
+<button id="exercise-shuffle" class="btn btn-primary">🎲 Random exercise</button>
+<button id="exercise-show-all" class="btn btn-outline-secondary">Show all</button>
+<span id="exercise-count"></span>
+:::
+
+## The bank
+
+::: {.exercise-card}
+
+**Exercise 01** · *Lecture 1 — The RL problem · easy · definition*
+
+Define a Markov decision process (MDP) formally as a 5-tuple. State the goal of reinforcement learning in terms of these objects.
+
+<details>
+<summary>Show solution</summary>
+
+An **MDP** is a tuple $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$:
+- $\mathcal{S}$ — state space.
+- $\mathcal{A}$ — action space.
+- $P : \mathcal{S} \times \mathcal{A} \to \Delta(\mathcal{S})$ — transition kernel; $P(s'|s, a)$ is the probability of landing in $s'$ after taking $a$ in $s$.
+- $R : \mathcal{S} \times \mathcal{A} \to \mathbb{R}$ (or $\mathcal{S} \times \mathcal{A} \times \mathcal{S}$) — reward function.
+- $\gamma \in [0, 1)$ — discount factor.
+
+**Goal of RL.** Find a policy $\pi : \mathcal{S} \to \Delta(\mathcal{A})$ that maximises the expected discounted return
+$$
+J(\pi) = \mathbb{E}_\pi\!\left[\sum_{t=0}^{\infty} \gamma^t R(S_t, A_t)\right].
+$$
+RL distinguishes itself from DP by assuming $P$ and $R$ are unknown — the agent must *sample* transitions to learn.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 02** · *Lecture 1 — The RL problem · medium · reasoning*
+
+Why do we use a discount factor $\gamma < 1$? Give three distinct reasons.
+
+<details>
+<summary>Show solution</summary>
+
+1. **Finite expected return.** For an infinite-horizon problem with bounded reward $|R| \le R_{\max}$, the discounted return $\sum_t \gamma^t R_t$ is bounded by $R_{\max}/(1-\gamma)$, making the objective well-defined. Without discounting, the sum can diverge.
+2. **Mathematical convergence.** The Bellman operator is a $\gamma$-contraction in sup norm (Exercise 5). This is what guarantees value iteration converges and policy iteration terminates in polynomial time. Setting $\gamma = 1$ breaks the contraction property; one needs special conditions (proper policies in SSP problems) instead.
+3. **Model of preferences.** $\gamma < 1$ encodes the preference for sooner rewards over later ones — appropriate when future outcomes are uncertain (agent might die; environment might change). Even in games with no "death," $\gamma = 0.99$ prioritises short-term gains without ignoring long-term ones.
+
+A secondary, more technical point: $\gamma$ also controls the *effective horizon* $1/(1-\gamma)$. Setting $\gamma = 0.99$ means the agent effectively plans $\sim 100$ steps ahead; $\gamma = 0.9$ gives horizon $\sim 10$.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 03** · *Lecture 2 — Dynamic programming · medium · formula*
+
+Write the Bellman optimality equations for $V^*$ and $Q^*$. Then state the relationship between them.
+
+<details>
+<summary>Show solution</summary>
+
+**Bellman optimality for $V^*$:**
+$$
+V^*(s) = \max_a \left[ R(s, a) + \gamma \sum_{s'} P(s'|s, a) V^*(s') \right].
+$$
+
+**Bellman optimality for $Q^*$:**
+$$
+Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s'|s, a) \max_{a'} Q^*(s', a').
+$$
+
+**Relationship.** $V^*(s) = \max_a Q^*(s, a)$, and conversely $Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s'|s, a) V^*(s')$.
+
+**Why $Q$?** The optimal policy from $V^*$ requires knowing the model to compute $\arg\max_a [R + \gamma \sum P V^*]$. The optimal policy from $Q^*$ is just $\pi^*(s) = \arg\max_a Q^*(s, a)$ — no model needed. This is why *model-free* RL learns $Q$, not $V$.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 04** · *Lecture 2 — Dynamic programming · medium · algorithm*
+
+Compare policy iteration and value iteration on three axes: per-iteration cost, number of iterations to converge, and prerequisites.
+
+<details>
+<summary>Show solution</summary>
+
+| | Policy iteration | Value iteration |
+|---|---|---|
+| **Per-iteration cost** | Policy evaluation ($O(|\mathcal{S}|^3)$ by linear solve or $O(k \cdot |\mathcal{S}|^2 \cdot |\mathcal{A}|)$ by iterative evaluation) + policy improvement ($O(|\mathcal{S}| \cdot |\mathcal{A}|)$) | One Bellman backup $O(|\mathcal{S}|^2 \cdot |\mathcal{A}|)$ per iteration |
+| **Iterations to converge** | Polynomial in $|\mathcal{S}|, |\mathcal{A}|$, independent of $\gamma$ — typically $O(10)$ iterations on a tabular problem | $O(\log((\text{init err})/\epsilon) / (1-\gamma))$ iterations for $\epsilon$-optimality — scales badly as $\gamma \to 1$ |
+| **Prerequisites** | Full model $(P, R)$; linear solver for policy evaluation step | Full model; just iteration, no linear solve |
+
+**When to use which.** Policy iteration is preferred on small state spaces where you can afford the linear solve — converges in few iterations. Value iteration scales better in memory (no need to store $|\mathcal{S}| \times |\mathcal{S}|$ matrix) and parallelises trivially; standard for large tabular problems. Modified policy iteration (truncated evaluation) is a practical middle ground.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 05** · *Lecture 2 — Dynamic programming · hard · proof*
+
+Prove the Bellman optimality operator $T$ is a $\gamma$-contraction in the sup-norm $\|\cdot\|_\infty$.
+
+<details>
+<summary>Show solution</summary>
+
+Define $(TV)(s) = \max_a [R(s, a) + \gamma \sum_{s'} P(s'|s, a) V(s')]$.
+
+For any two value functions $V, V'$:
+$$
+\begin{aligned}
+|(TV)(s) - (TV')(s)|
+&= \left| \max_a [R(s,a) + \gamma \sum_{s'} P(s'|s,a) V(s')] - \max_a [R(s,a) + \gamma \sum_{s'} P(s'|s,a) V'(s')] \right| \\
+&\le \max_a \gamma \left| \sum_{s'} P(s'|s,a) (V(s') - V'(s')) \right| \\
+&\le \max_a \gamma \sum_{s'} P(s'|s,a) |V(s') - V'(s')| \\
+&\le \gamma \max_{s'} |V(s') - V'(s')| \;=\; \gamma \|V - V'\|_\infty.
+\end{aligned}
+$$
+
+The first inequality uses $|\max_a f(a) - \max_a g(a)| \le \max_a |f(a) - g(a)|$. The second uses the triangle inequality for the probability-weighted sum. The third uses $\sum_{s'} P(s'|s,a) = 1$ to bound the probability-weighted sup by the sup.
+
+Taking the sup over $s$: $\|TV - TV'\|_\infty \le \gamma \|V - V'\|_\infty$. $\quad\blacksquare$
+
+**Consequence** (Banach fixed-point). $T$ has a unique fixed point $V^*$, and value iteration $V_{k+1} = TV_k$ converges geometrically: $\|V_k - V^*\|_\infty \le \gamma^k \|V_0 - V^*\|_\infty$.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 06** · *Lecture 3 — TD learning · medium · comparison*
+
+Explain the difference between SARSA and Q-learning. Give one example of an environment where they produce different policies and explain why.
+
+<details>
+<summary>Show solution</summary>
+
+**SARSA update** (on-policy):
+$$
+Q(s, a) \leftarrow Q(s, a) + \alpha [r + \gamma Q(s', a') - Q(s, a)],
+$$
+where $a'$ is the action *actually taken* in $s'$ under the current (behaviour) policy.
+
+**Q-learning update** (off-policy):
+$$
+Q(s, a) \leftarrow Q(s, a) + \alpha [r + \gamma \max_{a'} Q(s', a') - Q(s, a)],
+$$
+the target uses the *greedy* action in $s'$, regardless of what the agent will actually take.
+
+**On-policy vs off-policy.** SARSA learns the value of the policy the agent is following (including its exploration noise). Q-learning learns the value of the *optimal* policy, assuming the agent will eventually be greedy.
+
+**Example: cliff-walking.** A gridworld with a cliff along the edge; big negative reward for falling in, small negative step reward, goal at the end. With $\varepsilon$-greedy exploration:
+
+- Q-learning converges to the *optimal* policy — walk right next to the cliff for the shortest path. But during learning, the $\varepsilon$-exploration occasionally falls in, so *training return* is lower than SARSA's.
+- SARSA learns a *safer* policy — stay farther from the cliff — because it accounts for the exploration noise still being present at execution. Training return is higher.
+
+When $\varepsilon \to 0$ at the end, Q-learning's learned policy is the winner. If you must execute with exploration forever (noisy policy), SARSA's is.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 07** · *Lecture 3 — TD learning · easy · calculation*
+
+Given a sample transition $(s, a, r, s')$, write the TD(0) update for $V(s)$ and the Q-learning update for $Q(s, a)$. Name the quantity in brackets.
+
+<details>
+<summary>Show solution</summary>
+
+**TD(0) on $V$:**
+$$
+V(s) \leftarrow V(s) + \alpha \underbrace{[r + \gamma V(s') - V(s)]}_{\text{TD error } \delta}.
+$$
+
+**Q-learning on $Q$:**
+$$
+Q(s, a) \leftarrow Q(s, a) + \alpha \underbrace{[r + \gamma \max_{a'} Q(s', a') - Q(s, a)]}_{\text{TD error } \delta}.
+$$
+
+The bracketed quantity $\delta$ is the **temporal-difference error**: the difference between a one-step bootstrapped estimate of the value ($r + \gamma$-discounted next-state value) and the current estimate. $\mathbb{E}[\delta] \to 0$ at the fixed point of the corresponding Bellman equation. Positive $\delta$ means the current estimate underestimates; negative means it overestimates.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 08** · *Lecture 4 — Policy gradients · medium · derivation*
+
+Derive the policy gradient theorem using the log-derivative trick. Start from $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)]$.
+
+<details>
+<summary>Show solution</summary>
+
+Write $J(\theta) = \sum_\tau p_\theta(\tau) R(\tau)$ where $p_\theta(\tau) = \mu(s_0) \prod_t \pi_\theta(a_t|s_t) P(s_{t+1}|s_t, a_t)$.
+
+$$
+\nabla_\theta J(\theta) = \sum_\tau \nabla_\theta p_\theta(\tau) \cdot R(\tau) = \sum_\tau p_\theta(\tau) \frac{\nabla_\theta p_\theta(\tau)}{p_\theta(\tau)} R(\tau) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \nabla_\theta \log p_\theta(\tau) \cdot R(\tau) \right].
+$$
+
+Now $\log p_\theta(\tau) = \log \mu(s_0) + \sum_t \log \pi_\theta(a_t|s_t) + \sum_t \log P(s_{t+1}|s_t, a_t)$. The initial distribution and transition kernel don't depend on $\theta$, so
+$$
+\nabla_\theta \log p_\theta(\tau) = \sum_t \nabla_\theta \log \pi_\theta(a_t | s_t).
+$$
+
+Combining:
+$$
+\boxed{\; \nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t | s_t) \cdot R(\tau) \right]. \;}
+$$
+
+**REINFORCE.** This expectation is estimated by Monte-Carlo sampling trajectories. The "log-derivative trick" is the key move: it turns an un-differentiable sampling procedure (you can't differentiate through $\tau \sim \pi_\theta$) into a differentiable expectation.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 09** · *Lecture 4 — Policy gradients · medium · variance*
+
+Why do we subtract a baseline $b(s)$ from the return in REINFORCE? Show formally that a state-dependent baseline $b(s)$ does not bias the gradient.
+
+<details>
+<summary>Show solution</summary>
+
+The modified estimator is
+$$
+\hat{g} = \sum_t \nabla_\theta \log \pi_\theta(a_t|s_t) \cdot (R_t - b(s_t)).
+$$
+
+**No bias.** Compute $\mathbb{E}[\nabla_\theta \log \pi_\theta(a_t|s_t) \cdot b(s_t)]$. Condition on $s_t$:
+$$
+\mathbb{E}_{a_t \sim \pi_\theta(\cdot|s_t)}\! [\nabla_\theta \log \pi_\theta(a_t|s_t) \cdot b(s_t) \mid s_t] = b(s_t) \cdot \mathbb{E}_{a_t}[\nabla_\theta \log \pi_\theta(a_t|s_t)].
+$$
+
+The inner expectation vanishes:
+$$
+\mathbb{E}_{a_t \sim \pi_\theta}[\nabla_\theta \log \pi_\theta(a_t | s_t)] = \sum_a \pi_\theta(a|s_t) \frac{\nabla_\theta \pi_\theta(a|s_t)}{\pi_\theta(a|s_t)} = \sum_a \nabla_\theta \pi_\theta(a|s_t) = \nabla_\theta \sum_a \pi_\theta(a|s_t) = \nabla_\theta 1 = 0.
+$$
+
+So subtracting $b(s)$ doesn't change the mean. $\quad\blacksquare$
+
+**Why it reduces variance.** The optimal $b^*(s) = V^\pi(s)$ makes the advantage $A(s, a) = Q^\pi(s, a) - V^\pi(s)$ have zero mean conditional on $s$, which in practice cuts the estimator's variance by orders of magnitude. **Actor-critic** = policy gradient + learned value function as baseline.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 10** · *Lecture 5 — Deep RL practice · medium · architecture*
+
+DQN uses three key design choices beyond vanilla Q-learning with a neural net: experience replay, target network, and double Q-learning. Explain what each solves.
+
+<details>
+<summary>Show solution</summary>
+
+1. **Experience replay.** Store past transitions in a buffer and sample mini-batches for training. Solves two problems: (a) *correlated samples*: consecutive transitions are not iid, so direct training violates SGD assumptions; buffer shuffling decorrelates. (b) *sample efficiency*: each transition is used multiple times across updates rather than discarded after one use.
+2. **Target network.** Maintain a slowly-updated copy $Q_{\theta^-}$ of the Q-network used in the TD target $r + \gamma \max_{a'} Q_{\theta^-}(s', a')$. Solves *moving-target instability*: without it, both the current estimate and the target depend on the same $\theta$, so a gradient step shifts the target you were trying to hit, destabilising training. Target updates every $N$ steps (DQN uses $N = 10^4$).
+3. **Double Q-learning** (van Hasselt et al. 2015). Decouple action selection from action evaluation: use the online network to select the greedy action, use the target network to evaluate it. Target becomes $r + \gamma Q_{\theta^-}(s', \arg\max_{a'} Q_\theta(s', a'))$. Solves *maximisation bias*: $\max_a Q(s, a)$ overestimates $\max_a \mathbb{E}[Q]$ when $Q$ has noisy estimates — the max of a noisy signal is positively biased. Double DQN consistently outperforms vanilla DQN on Atari.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 11** · *Lecture 5 — Deep RL practice · hard · derivation*
+
+Write down the PPO clipped surrogate objective. Explain the role of the clipping and why it is preferred over the earlier TRPO trust-region constraint.
+
+<details>
+<summary>Show solution</summary>
+
+Let $r_t(\theta) = \pi_\theta(a_t|s_t) / \pi_{\theta_{\text{old}}}(a_t|s_t)$ be the importance-sampling ratio and $\hat{A}_t$ an advantage estimate. The **PPO clipped objective** is
+$$
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t \left[ \min\!\big( r_t(\theta) \hat{A}_t, \; \operatorname{clip}(r_t(\theta), 1 - \varepsilon, 1 + \varepsilon) \hat{A}_t \big) \right],
+$$
+typically with $\varepsilon = 0.2$.
+
+**Role of clipping.** The ratio $r_t$ measures how far the new policy has drifted from the old one for action $a_t$. When $r_t$ exceeds $1 + \varepsilon$ (policy got much more likely to take $a_t$) and $\hat{A}_t > 0$: the clip caps the objective at $(1 + \varepsilon)\hat{A}_t$, so further increasing $\pi_\theta(a_t|s_t)$ gains nothing — no incentive to push the policy far from $\pi_{\text{old}}$ in one step. When $r_t < 1 - \varepsilon$ and $\hat{A}_t < 0$: similar cap on the downside. The $\min$ ensures the clipped version is used only when it's more pessimistic than the unclipped — pessimism is a safety net.
+
+**Why preferred over TRPO.** TRPO (Schulman et al. 2015) enforces $\mathbb{E}[D_{\text{KL}}(\pi_{\text{old}} \| \pi_\theta)] \le \delta$ via a quadratic approximation and conjugate gradient. PPO (Schulman et al. 2017) achieves similar "trust region" behaviour with:
+- No second-order approximation — plain SGD / Adam.
+- No hard constraint — differentiable penalty via clipping.
+- Multi-epoch minibatch training on one rollout batch.
+
+Result: PPO matches or beats TRPO empirically, is dramatically simpler to implement, and is the current default for continuous-control policy gradient.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 12** · *Lab 1 — Q-learning on FrozenLake · medium · tuning*
+
+In FrozenLake-v1 (`is_slippery=True`, slip probability $\approx 0.33$), Q-learning may fail to converge to the optimal policy with naive hyperparameters. Name three things you would check or change.
+
+<details>
+<summary>Show solution</summary>
+
+1. **Exploration schedule.** $\varepsilon$ must decay slowly enough that every state-action pair is visited many times. Common bugs: $\varepsilon$ decays to $0$ in 1000 episodes but the problem needs $10^4$+; the agent gets stuck in a locally greedy policy that avoids the slippery goal path. Fix: $\varepsilon = \max(0.01, 1.0 / (1 + \text{episode}/C))$ with $C \sim 2000$, or $\varepsilon = 0.1$ held constant for the first 10 k episodes.
+2. **Learning rate.** $\alpha$ too large causes oscillation around the stochastic transitions (slip!); too small freezes learning. Fix: start $\alpha = 0.1$; if converges to a suboptimal policy, lower to $\alpha = 0.05$ or use state-action-dependent step size $1/(1 + N(s, a))$.
+3. **Discount factor** $\gamma$. Default $\gamma = 0.99$ is appropriate — the problem has long paths to the goal. $\gamma = 0.9$ is too myopic; the agent discounts the goal reward too heavily and settles for shorter but failing paths. $\gamma = 1$ is dangerous: the reward is only at the terminal state (success), and without discount the agent can't tell early steps apart from late ones.
+
+**Fourth common bug.** Treating a *failed* episode (fell in a hole) with reward 0 instead of −1. The reward sparsity is the hardest part of FrozenLake — many implementations add a small negative step penalty (reward shaping) to speed learning, which changes the optimal policy slightly but keeps it near-optimal.
+
+</details>
+:::
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = Array.from(document.querySelectorAll('.exercise-card'));
+  const shuffleBtn = document.getElementById('exercise-shuffle');
+  const showAllBtn = document.getElementById('exercise-show-all');
+  const counter = document.getElementById('exercise-count');
+  let lastIdx = -1;
+
+  function showAll() {
+    cards.forEach(c => c.style.display = '');
+    counter.textContent = `Showing all ${cards.length}`;
+  }
+  function showRandom() {
+    if (cards.length === 0) return;
+    let idx;
+    do { idx = Math.floor(Math.random() * cards.length); }
+    while (cards.length > 1 && idx === lastIdx);
+    lastIdx = idx;
+    cards.forEach((c, i) => c.style.display = (i === idx) ? '' : 'none');
+    counter.textContent = `Exercise ${idx + 1} of ${cards.length}`;
+    cards[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  shuffleBtn.addEventListener('click', showRandom);
+  showAllBtn.addEventListener('click', showAll);
+  showAll();
+});
+</script>
+
+Return to the [course home](index.qmd).

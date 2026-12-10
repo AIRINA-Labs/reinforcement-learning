@@ -8,6 +8,11 @@ title: "Resources"
 - **Szepesvári, *Algorithms for Reinforcement Learning* (Morgan & Claypool, 2010).** Free: <https://sites.ualberta.ca/~szepesva/RLBook.html>. Short, more mathematical.
 - **Mnih et al., *Playing Atari with Deep Reinforcement Learning* (2013)**. The DQN paper that started deep RL.
 
+## French-language companion materials (by Y. U. Gaba)
+
+- **[*Apprentissage par Renforcement*](https://github.com/gabayae/rl-textbook-fr)** — a comprehensive 555-page French-language textbook spanning MDPs, tabular methods, DQN, PPO, SAC, model-based RL, and RLHF. Narrative Feynman/Harari-style exposition without compromising formal rigor. CC BY 4.0.
+- **[*RL for Beginners (FR)*](https://github.com/gabayae/rl-for-beginners-fr)** — a shorter pedagogical article with interactive Python companion (3 Jupyter notebooks + a 4-page Streamlit app) on Q-learning applied to maze navigation and the travelling salesman problem. MIT-licensed code, CC BY-adjacent content.
+
 ## Papers worth reading (by era)
 
 **Foundations:**

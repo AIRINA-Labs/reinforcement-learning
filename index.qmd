@@ -38,6 +38,13 @@ This course covers the math first (MDPs → Bellman → tabular methods), then n
 - **Labs** implement tabular and deep RL methods on Gymnasium environments.
 - **Resources** collects canonical references and the modern RL stack.
 
+## Companion French-language materials
+
+Two open-access resources by the author complement this site for francophone learners (and anyone willing to read French):
+
+- **[*Apprentissage par Renforcement*](https://github.com/gabayae/rl-textbook-fr)** — a 555-page textbook covering the full breadth of modern RL (foundations → PPO/SAC → RLHF). CC BY 4.0.
+- **[*RL for Beginners (FR)*](https://github.com/gabayae/rl-for-beginners-fr)** — a shorter illustrated introduction with an interactive Streamlit app for Q-learning on maze + TSP.
+
 ## Lectures
 
 ::: {#lectures-list}
@@ -60,3 +67,15 @@ Natural follow-ups:
 
 - [**MLOps**](https://airina-labs.github.io/mlops/) — RL systems in production add replay buffers, distributed rollouts, env serving
 - [**TDA**](https://airina-labs.github.io/tda/) — topology of value functions and state-visitation distributions is an active research angle
+
+## Take this course home
+
+::: {.download-panel}
+
+**Repository.** <https://github.com/AIRINA-Labs/reinforcement-learning> — source for every lecture, lab, and figure. Licensed CC BY 4.0; remix freely with attribution.
+
+**Full archive (.zip).** [`reinforcement-learning-main.zip`](https://github.com/AIRINA-Labs/reinforcement-learning/archive/refs/heads/main.zip) — the complete course tree as a snapshot; read offline or fork locally.
+
+**Fix a bug / suggest a change.** Open an [issue](https://github.com/AIRINA-Labs/reinforcement-learning/issues/new), or click *Edit this page* in the top-right of any lecture to send a pull request.
+
+:::

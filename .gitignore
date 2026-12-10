@@ -15,3 +15,5 @@ runs/
 tensorboard/
 *.pt
 *.zip
+
+**/*.quarto_ipynb
