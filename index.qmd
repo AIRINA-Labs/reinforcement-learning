@@ -34,10 +34,11 @@ This course covers the math first (MDPs → Bellman → tabular methods), then n
 
 ## How to use this site
 
-- **Lectures** cover theory and intuition, with small Python snippets for each algorithm.
-- **Labs** implement tabular and deep RL methods on Gymnasium environments.
-- **Resources** collects canonical references and the modern RL stack.
-
+::: {.step-cards}
+<div class="step-card"><span class="step-num">1</span><h3>Lectures</h3><p>Mathematical content with figures, proofs, and small illustrative computations.</p></div>
+<div class="step-card"><span class="step-num">2</span><h3>Labs</h3><p>Runnable notebooks you can re-use on your own data.</p></div>
+<div class="step-card"><span class="step-num">3</span><h3>Exercises</h3><p>Twelve problems with solutions — click <em>Random exercise</em> for a shuffled draw.</p></div>
+:::
 ## Companion French-language materials
 
 Two open-access resources by the author complement this site for francophone learners (and anyone willing to read French):
