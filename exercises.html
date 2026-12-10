@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="AIRINA Labs">
+<meta name="dcterms.date" content="2026-12-10">
+
+<title>Exercises – Reinforcement Learning — AIRINA Labs</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./resources.html" rel="next">
+<link href="./labs/01-qlearning-frozenlake.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c36e5510a9883e0173856dce3fa20177.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-8257bcfefb53ce571a305e9cff3adb0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-c36e5510a9883e0173856dce3fa20177.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Reinforcement Learning — AIRINA Labs</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="./lectures/01-the-rl-problem.html">
+ <span class="dropdown-text">1 · The RL problem</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./lectures/02-dynamic-programming.html">
+ <span class="dropdown-text">2 · Dynamic programming</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./lectures/03-td-learning.html">
+ <span class="dropdown-text">3 · Temporal-difference learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./lectures/04-policy-gradients.html">
+ <span class="dropdown-text">4 · Policy gradients</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./lectures/05-deep-rl-practice.html">
+ <span class="dropdown-text">5 · Deep RL in practice</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Labs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="./labs/01-qlearning-frozenlake.html">
+ <span class="dropdown-text">Lab 1 · Q-learning on FrozenLake</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="./exercises.html"> 
+<span class="menu-text">Exercises</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./resources.html"> 
+<span class="menu-text">Resources</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://airina-labs.github.io/courses/"> 
+<span class="menu-text">Catalogue</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://airina-labs.github.io/AIRINA-Labs/"> 
+<span class="menu-text">AIRINA Labs</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/AIRINA-Labs/reinforcement-learning"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./exercises.html">Exercises</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Lectures</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/01-the-rl-problem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 · The RL problem</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/02-dynamic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 · Dynamic programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/03-td-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 · Temporal-difference learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/04-policy-gradients.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 · Policy gradients</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/05-deep-rl-practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 · Deep RL in practice</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Labs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./labs/01-qlearning-frozenlake.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 1 · Q-learning on FrozenLake</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./exercises.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercises</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./resources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Resources</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-bank" id="toc-the-bank" class="nav-link active" data-scroll-target="#the-bank">The bank</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/reinforcement-learning/edit/main/exercises.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/reinforcement-learning/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Exercises</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<p class="subtitle lead">A 12-item bank across the 5 lectures and the FrozenLake lab. Click <em>Random exercise</em> to draw one.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>AIRINA Labs </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 10, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The exercises are graded <strong>easy</strong> / <strong>medium</strong> / <strong>hard</strong> and tagged by lecture. Solutions sit behind an expandable <em>Show solution</em> fold — try to write yours down first. Items marked <strong>open</strong> have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.</p>
+<div class="exercise-controls">
+<button id="exercise-shuffle" class="btn btn-primary">
+🎲 Random exercise
+</button>
+<button id="exercise-show-all" class="btn btn-outline-secondary">
+Show all
+</button>
+<p><span id="exercise-count"></span></p>
+</div>
+<section id="the-bank" class="level2">
+<h2 class="anchored" data-anchor-id="the-bank">The bank</h2>
+<div class="exercise-card">
+<p><strong>Exercise 01</strong> · <em>Lecture 1 — The RL problem · easy · definition</em></p>
+<p>Define a Markov decision process (MDP) formally as a 5-tuple. State the goal of reinforcement learning in terms of these objects.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p>An <strong>MDP</strong> is a tuple <span class="math inline">(\mathcal{S}, \mathcal{A}, P, R, \gamma)</span>: - <span class="math inline">\mathcal{S}</span> — state space. - <span class="math inline">\mathcal{A}</span> — action space. - <span class="math inline">P : \mathcal{S} \times \mathcal{A} \to \Delta(\mathcal{S})</span> — transition kernel; <span class="math inline">P(s'|s, a)</span> is the probability of landing in <span class="math inline">s'</span> after taking <span class="math inline">a</span> in <span class="math inline">s</span>. - <span class="math inline">R : \mathcal{S} \times \mathcal{A} \to \mathbb{R}</span> (or <span class="math inline">\mathcal{S} \times \mathcal{A} \times \mathcal{S}</span>) — reward function. - <span class="math inline">\gamma \in [0, 1)</span> — discount factor.</p>
+<p><strong>Goal of RL.</strong> Find a policy <span class="math inline">\pi : \mathcal{S} \to \Delta(\mathcal{A})</span> that maximises the expected discounted return <span class="math display">
+J(\pi) = \mathbb{E}_\pi\!\left[\sum_{t=0}^{\infty} \gamma^t R(S_t, A_t)\right].
+</span> RL distinguishes itself from DP by assuming <span class="math inline">P</span> and <span class="math inline">R</span> are unknown — the agent must <em>sample</em> transitions to learn.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 02</strong> · <em>Lecture 1 — The RL problem · medium · reasoning</em></p>
+<p>Why do we use a discount factor <span class="math inline">\gamma &lt; 1</span>? Give three distinct reasons.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<ol type="1">
+<li><strong>Finite expected return.</strong> For an infinite-horizon problem with bounded reward <span class="math inline">|R| \le R_{\max}</span>, the discounted return <span class="math inline">\sum_t \gamma^t R_t</span> is bounded by <span class="math inline">R_{\max}/(1-\gamma)</span>, making the objective well-defined. Without discounting, the sum can diverge.</li>
+<li><strong>Mathematical convergence.</strong> The Bellman operator is a <span class="math inline">\gamma</span>-contraction in sup norm (Exercise 5). This is what guarantees value iteration converges and policy iteration terminates in polynomial time. Setting <span class="math inline">\gamma = 1</span> breaks the contraction property; one needs special conditions (proper policies in SSP problems) instead.</li>
+<li><strong>Model of preferences.</strong> <span class="math inline">\gamma &lt; 1</span> encodes the preference for sooner rewards over later ones — appropriate when future outcomes are uncertain (agent might die; environment might change). Even in games with no “death,” <span class="math inline">\gamma = 0.99</span> prioritises short-term gains without ignoring long-term ones.</li>
+</ol>
+<p>A secondary, more technical point: <span class="math inline">\gamma</span> also controls the <em>effective horizon</em> <span class="math inline">1/(1-\gamma)</span>. Setting <span class="math inline">\gamma = 0.99</span> means the agent effectively plans <span class="math inline">\sim 100</span> steps ahead; <span class="math inline">\gamma = 0.9</span> gives horizon <span class="math inline">\sim 10</span>.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 03</strong> · <em>Lecture 2 — Dynamic programming · medium · formula</em></p>
+<p>Write the Bellman optimality equations for <span class="math inline">V^*</span> and <span class="math inline">Q^*</span>. Then state the relationship between them.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p><strong>Bellman optimality for <span class="math inline">V^*</span>:</strong> <span class="math display">
+V^*(s) = \max_a \left[ R(s, a) + \gamma \sum_{s'} P(s'|s, a) V^*(s') \right].
+</span></p>
+<p><strong>Bellman optimality for <span class="math inline">Q^*</span>:</strong> <span class="math display">
+Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s'|s, a) \max_{a'} Q^*(s', a').
+</span></p>
+<p><strong>Relationship.</strong> <span class="math inline">V^*(s) = \max_a Q^*(s, a)</span>, and conversely <span class="math inline">Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s'|s, a) V^*(s')</span>.</p>
+<p><strong>Why <span class="math inline">Q</span>?</strong> The optimal policy from <span class="math inline">V^*</span> requires knowing the model to compute <span class="math inline">\arg\max_a [R + \gamma \sum P V^*]</span>. The optimal policy from <span class="math inline">Q^*</span> is just <span class="math inline">\pi^*(s) = \arg\max_a Q^*(s, a)</span> — no model needed. This is why <em>model-free</em> RL learns <span class="math inline">Q</span>, not <span class="math inline">V</span>.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 04</strong> · <em>Lecture 2 — Dynamic programming · medium · algorithm</em></p>
+<p>Compare policy iteration and value iteration on three axes: per-iteration cost, number of iterations to converge, and prerequisites.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Policy iteration</th>
+<th>Value iteration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Per-iteration cost</strong></td>
+<td>Policy evaluation (<span class="math inline">O(|\mathcal{S}|^3)</span> by linear solve or <span class="math inline">O(k \cdot |\mathcal{S}|^2 \cdot |\mathcal{A}|)</span> by iterative evaluation) + policy improvement (<span class="math inline">O(|\mathcal{S}| \cdot |\mathcal{A}|)</span>)</td>
+<td>One Bellman backup <span class="math inline">O(|\mathcal{S}|^2 \cdot |\mathcal{A}|)</span> per iteration</td>
+</tr>
+<tr class="even">
+<td><strong>Iterations to converge</strong></td>
+<td>Polynomial in <span class="math inline">|\mathcal{S}|, |\mathcal{A}|</span>, independent of <span class="math inline">\gamma</span> — typically <span class="math inline">O(10)</span> iterations on a tabular problem</td>
+<td><span class="math inline">O(\log((\text{init err})/\epsilon) / (1-\gamma))</span> iterations for <span class="math inline">\epsilon</span>-optimality — scales badly as <span class="math inline">\gamma \to 1</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Prerequisites</strong></td>
+<td>Full model <span class="math inline">(P, R)</span>; linear solver for policy evaluation step</td>
+<td>Full model; just iteration, no linear solve</td>
+</tr>
+</tbody>
+</table>
+<p><strong>When to use which.</strong> Policy iteration is preferred on small state spaces where you can afford the linear solve — converges in few iterations. Value iteration scales better in memory (no need to store <span class="math inline">|\mathcal{S}| \times |\mathcal{S}|</span> matrix) and parallelises trivially; standard for large tabular problems. Modified policy iteration (truncated evaluation) is a practical middle ground.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 05</strong> · <em>Lecture 2 — Dynamic programming · hard · proof</em></p>
+<p>Prove the Bellman optimality operator <span class="math inline">T</span> is a <span class="math inline">\gamma</span>-contraction in the sup-norm <span class="math inline">\|\cdot\|_\infty</span>.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p>Define <span class="math inline">(TV)(s) = \max_a [R(s, a) + \gamma \sum_{s'} P(s'|s, a) V(s')]</span>.</p>
+<p>For any two value functions <span class="math inline">V, V'</span>: <span class="math display">
+\begin{aligned}
+|(TV)(s) - (TV')(s)|
+&amp;= \left| \max_a [R(s,a) + \gamma \sum_{s'} P(s'|s,a) V(s')] - \max_a [R(s,a) + \gamma \sum_{s'} P(s'|s,a) V'(s')] \right| \\
+&amp;\le \max_a \gamma \left| \sum_{s'} P(s'|s,a) (V(s') - V'(s')) \right| \\
+&amp;\le \max_a \gamma \sum_{s'} P(s'|s,a) |V(s') - V'(s')| \\
+&amp;\le \gamma \max_{s'} |V(s') - V'(s')| \;=\; \gamma \|V - V'\|_\infty.
+\end{aligned}
+</span></p>
+<p>The first inequality uses <span class="math inline">|\max_a f(a) - \max_a g(a)| \le \max_a |f(a) - g(a)|</span>. The second uses the triangle inequality for the probability-weighted sum. The third uses <span class="math inline">\sum_{s'} P(s'|s,a) = 1</span> to bound the probability-weighted sup by the sup.</p>
+<p>Taking the sup over <span class="math inline">s</span>: <span class="math inline">\|TV - TV'\|_\infty \le \gamma \|V - V'\|_\infty</span>. <span class="math inline">\quad\blacksquare</span></p>
+<p><strong>Consequence</strong> (Banach fixed-point). <span class="math inline">T</span> has a unique fixed point <span class="math inline">V^*</span>, and value iteration <span class="math inline">V_{k+1} = TV_k</span> converges geometrically: <span class="math inline">\|V_k - V^*\|_\infty \le \gamma^k \|V_0 - V^*\|_\infty</span>.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 06</strong> · <em>Lecture 3 — TD learning · medium · comparison</em></p>
+<p>Explain the difference between SARSA and Q-learning. Give one example of an environment where they produce different policies and explain why.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p><strong>SARSA update</strong> (on-policy): <span class="math display">
+Q(s, a) \leftarrow Q(s, a) + \alpha [r + \gamma Q(s', a') - Q(s, a)],
+</span> where <span class="math inline">a'</span> is the action <em>actually taken</em> in <span class="math inline">s'</span> under the current (behaviour) policy.</p>
+<p><strong>Q-learning update</strong> (off-policy): <span class="math display">
+Q(s, a) \leftarrow Q(s, a) + \alpha [r + \gamma \max_{a'} Q(s', a') - Q(s, a)],
+</span> the target uses the <em>greedy</em> action in <span class="math inline">s'</span>, regardless of what the agent will actually take.</p>
+<p><strong>On-policy vs off-policy.</strong> SARSA learns the value of the policy the agent is following (including its exploration noise). Q-learning learns the value of the <em>optimal</em> policy, assuming the agent will eventually be greedy.</p>
+<p><strong>Example: cliff-walking.</strong> A gridworld with a cliff along the edge; big negative reward for falling in, small negative step reward, goal at the end. With <span class="math inline">\varepsilon</span>-greedy exploration:</p>
+<ul>
+<li>Q-learning converges to the <em>optimal</em> policy — walk right next to the cliff for the shortest path. But during learning, the <span class="math inline">\varepsilon</span>-exploration occasionally falls in, so <em>training return</em> is lower than SARSA’s.</li>
+<li>SARSA learns a <em>safer</em> policy — stay farther from the cliff — because it accounts for the exploration noise still being present at execution. Training return is higher.</li>
+</ul>
+<p>When <span class="math inline">\varepsilon \to 0</span> at the end, Q-learning’s learned policy is the winner. If you must execute with exploration forever (noisy policy), SARSA’s is.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 07</strong> · <em>Lecture 3 — TD learning · easy · calculation</em></p>
+<p>Given a sample transition <span class="math inline">(s, a, r, s')</span>, write the TD(0) update for <span class="math inline">V(s)</span> and the Q-learning update for <span class="math inline">Q(s, a)</span>. Name the quantity in brackets.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p><strong>TD(0) on <span class="math inline">V</span>:</strong> <span class="math display">
+V(s) \leftarrow V(s) + \alpha \underbrace{[r + \gamma V(s') - V(s)]}_{\text{TD error } \delta}.
+</span></p>
+<p><strong>Q-learning on <span class="math inline">Q</span>:</strong> <span class="math display">
+Q(s, a) \leftarrow Q(s, a) + \alpha \underbrace{[r + \gamma \max_{a'} Q(s', a') - Q(s, a)]}_{\text{TD error } \delta}.
+</span></p>
+<p>The bracketed quantity <span class="math inline">\delta</span> is the <strong>temporal-difference error</strong>: the difference between a one-step bootstrapped estimate of the value (<span class="math inline">r + \gamma</span>-discounted next-state value) and the current estimate. <span class="math inline">\mathbb{E}[\delta] \to 0</span> at the fixed point of the corresponding Bellman equation. Positive <span class="math inline">\delta</span> means the current estimate underestimates; negative means it overestimates.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 08</strong> · <em>Lecture 4 — Policy gradients · medium · derivation</em></p>
+<p>Derive the policy gradient theorem using the log-derivative trick. Start from <span class="math inline">J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)]</span>.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p>Write <span class="math inline">J(\theta) = \sum_\tau p_\theta(\tau) R(\tau)</span> where <span class="math inline">p_\theta(\tau) = \mu(s_0) \prod_t \pi_\theta(a_t|s_t) P(s_{t+1}|s_t, a_t)</span>.</p>
+<p><span class="math display">
+\nabla_\theta J(\theta) = \sum_\tau \nabla_\theta p_\theta(\tau) \cdot R(\tau) = \sum_\tau p_\theta(\tau) \frac{\nabla_\theta p_\theta(\tau)}{p_\theta(\tau)} R(\tau) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \nabla_\theta \log p_\theta(\tau) \cdot R(\tau) \right].
+</span></p>
+<p>Now <span class="math inline">\log p_\theta(\tau) = \log \mu(s_0) + \sum_t \log \pi_\theta(a_t|s_t) + \sum_t \log P(s_{t+1}|s_t, a_t)</span>. The initial distribution and transition kernel don’t depend on <span class="math inline">\theta</span>, so <span class="math display">
+\nabla_\theta \log p_\theta(\tau) = \sum_t \nabla_\theta \log \pi_\theta(a_t | s_t).
+</span></p>
+<p>Combining: <span class="math display">
+\boxed{\; \nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t | s_t) \cdot R(\tau) \right]. \;}
+</span></p>
+<p><strong>REINFORCE.</strong> This expectation is estimated by Monte-Carlo sampling trajectories. The “log-derivative trick” is the key move: it turns an un-differentiable sampling procedure (you can’t differentiate through <span class="math inline">\tau \sim \pi_\theta</span>) into a differentiable expectation.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 09</strong> · <em>Lecture 4 — Policy gradients · medium · variance</em></p>
+<p>Why do we subtract a baseline <span class="math inline">b(s)</span> from the return in REINFORCE? Show formally that a state-dependent baseline <span class="math inline">b(s)</span> does not bias the gradient.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p>The modified estimator is <span class="math display">
+\hat{g} = \sum_t \nabla_\theta \log \pi_\theta(a_t|s_t) \cdot (R_t - b(s_t)).
+</span></p>
+<p><strong>No bias.</strong> Compute <span class="math inline">\mathbb{E}[\nabla_\theta \log \pi_\theta(a_t|s_t) \cdot b(s_t)]</span>. Condition on <span class="math inline">s_t</span>: <span class="math display">
+\mathbb{E}_{a_t \sim \pi_\theta(\cdot|s_t)}\! [\nabla_\theta \log \pi_\theta(a_t|s_t) \cdot b(s_t) \mid s_t] = b(s_t) \cdot \mathbb{E}_{a_t}[\nabla_\theta \log \pi_\theta(a_t|s_t)].
+</span></p>
+<p>The inner expectation vanishes: <span class="math display">
+\mathbb{E}_{a_t \sim \pi_\theta}[\nabla_\theta \log \pi_\theta(a_t | s_t)] = \sum_a \pi_\theta(a|s_t) \frac{\nabla_\theta \pi_\theta(a|s_t)}{\pi_\theta(a|s_t)} = \sum_a \nabla_\theta \pi_\theta(a|s_t) = \nabla_\theta \sum_a \pi_\theta(a|s_t) = \nabla_\theta 1 = 0.
+</span></p>
+<p>So subtracting <span class="math inline">b(s)</span> doesn’t change the mean. <span class="math inline">\quad\blacksquare</span></p>
+<p><strong>Why it reduces variance.</strong> The optimal <span class="math inline">b^*(s) = V^\pi(s)</span> makes the advantage <span class="math inline">A(s, a) = Q^\pi(s, a) - V^\pi(s)</span> have zero mean conditional on <span class="math inline">s</span>, which in practice cuts the estimator’s variance by orders of magnitude. <strong>Actor-critic</strong> = policy gradient + learned value function as baseline.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 10</strong> · <em>Lecture 5 — Deep RL practice · medium · architecture</em></p>
+<p>DQN uses three key design choices beyond vanilla Q-learning with a neural net: experience replay, target network, and double Q-learning. Explain what each solves.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<ol type="1">
+<li><strong>Experience replay.</strong> Store past transitions in a buffer and sample mini-batches for training. Solves two problems: (a) <em>correlated samples</em>: consecutive transitions are not iid, so direct training violates SGD assumptions; buffer shuffling decorrelates. (b) <em>sample efficiency</em>: each transition is used multiple times across updates rather than discarded after one use.</li>
+<li><strong>Target network.</strong> Maintain a slowly-updated copy <span class="math inline">Q_{\theta^-}</span> of the Q-network used in the TD target <span class="math inline">r + \gamma \max_{a'} Q_{\theta^-}(s', a')</span>. Solves <em>moving-target instability</em>: without it, both the current estimate and the target depend on the same <span class="math inline">\theta</span>, so a gradient step shifts the target you were trying to hit, destabilising training. Target updates every <span class="math inline">N</span> steps (DQN uses <span class="math inline">N = 10^4</span>).</li>
+<li><strong>Double Q-learning</strong> (van Hasselt et al.&nbsp;2015). Decouple action selection from action evaluation: use the online network to select the greedy action, use the target network to evaluate it. Target becomes <span class="math inline">r + \gamma Q_{\theta^-}(s', \arg\max_{a'} Q_\theta(s', a'))</span>. Solves <em>maximisation bias</em>: <span class="math inline">\max_a Q(s, a)</span> overestimates <span class="math inline">\max_a \mathbb{E}[Q]</span> when <span class="math inline">Q</span> has noisy estimates — the max of a noisy signal is positively biased. Double DQN consistently outperforms vanilla DQN on Atari.</li>
+</ol>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 11</strong> · <em>Lecture 5 — Deep RL practice · hard · derivation</em></p>
+<p>Write down the PPO clipped surrogate objective. Explain the role of the clipping and why it is preferred over the earlier TRPO trust-region constraint.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<p>Let <span class="math inline">r_t(\theta) = \pi_\theta(a_t|s_t) / \pi_{\theta_{\text{old}}}(a_t|s_t)</span> be the importance-sampling ratio and <span class="math inline">\hat{A}_t</span> an advantage estimate. The <strong>PPO clipped objective</strong> is <span class="math display">
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t \left[ \min\!\big( r_t(\theta) \hat{A}_t, \; \operatorname{clip}(r_t(\theta), 1 - \varepsilon, 1 + \varepsilon) \hat{A}_t \big) \right],
+</span> typically with <span class="math inline">\varepsilon = 0.2</span>.</p>
+<p><strong>Role of clipping.</strong> The ratio <span class="math inline">r_t</span> measures how far the new policy has drifted from the old one for action <span class="math inline">a_t</span>. When <span class="math inline">r_t</span> exceeds <span class="math inline">1 + \varepsilon</span> (policy got much more likely to take <span class="math inline">a_t</span>) and <span class="math inline">\hat{A}_t &gt; 0</span>: the clip caps the objective at <span class="math inline">(1 + \varepsilon)\hat{A}_t</span>, so further increasing <span class="math inline">\pi_\theta(a_t|s_t)</span> gains nothing — no incentive to push the policy far from <span class="math inline">\pi_{\text{old}}</span> in one step. When <span class="math inline">r_t &lt; 1 - \varepsilon</span> and <span class="math inline">\hat{A}_t &lt; 0</span>: similar cap on the downside. The <span class="math inline">\min</span> ensures the clipped version is used only when it’s more pessimistic than the unclipped — pessimism is a safety net.</p>
+<p><strong>Why preferred over TRPO.</strong> TRPO (Schulman et al.&nbsp;2015) enforces <span class="math inline">\mathbb{E}[D_{\text{KL}}(\pi_{\text{old}} \| \pi_\theta)] \le \delta</span> via a quadratic approximation and conjugate gradient. PPO (Schulman et al.&nbsp;2017) achieves similar “trust region” behaviour with: - No second-order approximation — plain SGD / Adam. - No hard constraint — differentiable penalty via clipping. - Multi-epoch minibatch training on one rollout batch.</p>
+<p>Result: PPO matches or beats TRPO empirically, is dramatically simpler to implement, and is the current default for continuous-control policy gradient.</p>
+</details>
+</div>
+<div class="exercise-card">
+<p><strong>Exercise 12</strong> · <em>Lab 1 — Q-learning on FrozenLake · medium · tuning</em></p>
+<p>In FrozenLake-v1 (<code>is_slippery=True</code>, slip probability <span class="math inline">\approx 0.33</span>), Q-learning may fail to converge to the optimal policy with naive hyperparameters. Name three things you would check or change.</p>
+<details>
+<summary>
+Show solution
+</summary>
+<ol type="1">
+<li><strong>Exploration schedule.</strong> <span class="math inline">\varepsilon</span> must decay slowly enough that every state-action pair is visited many times. Common bugs: <span class="math inline">\varepsilon</span> decays to <span class="math inline">0</span> in 1000 episodes but the problem needs <span class="math inline">10^4</span>+; the agent gets stuck in a locally greedy policy that avoids the slippery goal path. Fix: <span class="math inline">\varepsilon = \max(0.01, 1.0 / (1 + \text{episode}/C))</span> with <span class="math inline">C \sim 2000</span>, or <span class="math inline">\varepsilon = 0.1</span> held constant for the first 10 k episodes.</li>
+<li><strong>Learning rate.</strong> <span class="math inline">\alpha</span> too large causes oscillation around the stochastic transitions (slip!); too small freezes learning. Fix: start <span class="math inline">\alpha = 0.1</span>; if converges to a suboptimal policy, lower to <span class="math inline">\alpha = 0.05</span> or use state-action-dependent step size <span class="math inline">1/(1 + N(s, a))</span>.</li>
+<li><strong>Discount factor</strong> <span class="math inline">\gamma</span>. Default <span class="math inline">\gamma = 0.99</span> is appropriate — the problem has long paths to the goal. <span class="math inline">\gamma = 0.9</span> is too myopic; the agent discounts the goal reward too heavily and settles for shorter but failing paths. <span class="math inline">\gamma = 1</span> is dangerous: the reward is only at the terminal state (success), and without discount the agent can’t tell early steps apart from late ones.</li>
+</ol>
+<p><strong>Fourth common bug.</strong> Treating a <em>failed</em> episode (fell in a hole) with reward 0 instead of −1. The reward sparsity is the hardest part of FrozenLake — many implementations add a small negative step penalty (reward shaping) to speed learning, which changes the optimal policy slightly but keeps it near-optimal.</p>
+</details>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = Array.from(document.querySelectorAll('.exercise-card'));
+  const shuffleBtn = document.getElementById('exercise-shuffle');
+  const showAllBtn = document.getElementById('exercise-show-all');
+  const counter = document.getElementById('exercise-count');
+  let lastIdx = -1;
+
+  function showAll() {
+    cards.forEach(c => c.style.display = '');
+    counter.textContent = `Showing all ${cards.length}`;
+  }
+  function showRandom() {
+    if (cards.length === 0) return;
+    let idx;
+    do { idx = Math.floor(Math.random() * cards.length); }
+    while (cards.length > 1 && idx === lastIdx);
+    lastIdx = idx;
+    cards.forEach((c, i) => c.style.display = (i === idx) ? '' : 'none');
+    counter.textContent = `Exercise ${idx + 1} of ${cards.length}`;
+    cards[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  shuffleBtn.addEventListener('click', showRandom);
+  showAllBtn.addEventListener('click', showAll);
+  showAll();
+});
+</script>
+<p>Return to the <a href="./index.html">course home</a>.</p>
+
+
+<!-- -->
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/airina-labs\.github\.io\/reinforcement-learning\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./labs/01-qlearning-frozenlake.html" class="pagination-link" aria-label="Lab 1 · Q-learning on FrozenLake">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Lab 1 · Q-learning on FrozenLake</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./resources.html" class="pagination-link" aria-label="Resources">
+        <span class="nav-page-text">Resources</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Exercises"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "A 12-item bank across the 5 lectures and the FrozenLake lab. Click *Random exercise* to draw one."</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "AIRINA Labs"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> last-modified</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>The exercises are graded **easy** / **medium** / **hard** and tagged by lecture. Solutions sit behind an expandable *Show solution* fold — try to write yours down first. Items marked **open** have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>::: {.exercise-controls}</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"exercise-shuffle"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"btn btn-primary"</span><span class="dt">&gt;</span>🎲 Random exercise<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"exercise-show-all"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"btn btn-outline-secondary"</span><span class="dt">&gt;</span>Show all<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> id</span><span class="op">=</span><span class="st">"exercise-count"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## The bank</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>**Exercise 01** · *Lecture 1 — The RL problem · easy · definition*</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>Define a Markov decision process (MDP) formally as a 5-tuple. State the goal of reinforcement learning in terms of these objects.</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>An **MDP** is a tuple $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$:</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\mathcal{S}$ — state space.</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\mathcal{A}$ — action space.</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$P : \mathcal{S} \times \mathcal{A} \to \Delta(\mathcal{S})$ — transition kernel; $P(s'|s, a)$ is the probability of landing in $s'$ after taking $a$ in $s$.</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$R : \mathcal{S} \times \mathcal{A} \to \mathbb{R}$ (or $\mathcal{S} \times \mathcal{A} \times \mathcal{S}$) — reward function.</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\gamma \in [0, 1)$ — discount factor.</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>**Goal of RL.** Find a policy $\pi : \mathcal{S} \to \Delta(\mathcal{A})$ that maximises the expected discounted return</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>J(\pi) = \mathbb{E}_\pi\!\left[\sum_{t=0}^{\infty} \gamma^t R(S_t, A_t)\right].</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>RL distinguishes itself from DP by assuming $P$ and $R$ are unknown — the agent must *sample* transitions to learn.</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>**Exercise 02** · *Lecture 1 — The RL problem · medium · reasoning*</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>Why do we use a discount factor $\gamma &lt; 1$? Give three distinct reasons.</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Finite expected return.** For an infinite-horizon problem with bounded reward $|R| \le R_{\max}$, the discounted return $\sum_t \gamma^t R_t$ is bounded by $R_{\max}/(1-\gamma)$, making the objective well-defined. Without discounting, the sum can diverge.</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Mathematical convergence.** The Bellman operator is a $\gamma$-contraction in sup norm (Exercise 5). This is what guarantees value iteration converges and policy iteration terminates in polynomial time. Setting $\gamma = 1$ breaks the contraction property; one needs special conditions (proper policies in SSP problems) instead.</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Model of preferences.** $\gamma &lt; 1$ encodes the preference for sooner rewards over later ones — appropriate when future outcomes are uncertain (agent might die; environment might change). Even in games with no "death," $\gamma = 0.99$ prioritises short-term gains without ignoring long-term ones.</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>A secondary, more technical point: $\gamma$ also controls the *effective horizon* $1/(1-\gamma)$. Setting $\gamma = 0.99$ means the agent effectively plans $\sim 100$ steps ahead; $\gamma = 0.9$ gives horizon $\sim 10$.</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>**Exercise 03** · *Lecture 2 — Dynamic programming · medium · formula*</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>Write the Bellman optimality equations for $V^*$ and $Q^*$. Then state the relationship between them.</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>**Bellman optimality for $V^*$:**</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>V^*(s) = \max_a \left[ R(s, a) + \gamma \sum_{s'} P(s'|s, a) V^*(s') \right].</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>**Bellman optimality for $Q^*$:**</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s'|s, a) \max_{a'} Q^*(s', a').</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>**Relationship.** $V^*(s) = \max_a Q^*(s, a)$, and conversely $Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s'|s, a) V^*(s')$.</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>**Why $Q$?** The optimal policy from $V^*$ requires knowing the model to compute $\arg\max_a [R + \gamma \sum P V^*]$. The optimal policy from $Q^*$ is just $\pi^*(s) = \arg\max_a Q^*(s, a)$ — no model needed. This is why *model-free* RL learns $Q$, not $V$.</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>**Exercise 04** · *Lecture 2 — Dynamic programming · medium · algorithm*</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>Compare policy iteration and value iteration on three axes: per-iteration cost, number of iterations to converge, and prerequisites.</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> Policy iteration <span class="pp">|</span> Value iteration <span class="pp">|</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Per-iteration cost** <span class="pp">|</span> Policy evaluation ($O(<span class="pp">|</span>\mathcal{S}<span class="pp">|</span>^3)$ by linear solve or $O(k \cdot <span class="pp">|</span>\mathcal{S}<span class="pp">|</span>^2 \cdot <span class="pp">|</span>\mathcal{A}<span class="pp">|</span>)$ by iterative evaluation) + policy improvement ($O(<span class="pp">|</span>\mathcal{S}<span class="pp">|</span> \cdot <span class="pp">|</span>\mathcal{A}<span class="pp">|</span>)$) <span class="pp">|</span> One Bellman backup $O(<span class="pp">|</span>\mathcal{S}<span class="pp">|</span>^2 \cdot <span class="pp">|</span>\mathcal{A}<span class="pp">|</span>)$ per iteration <span class="pp">|</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Iterations to converge** <span class="pp">|</span> Polynomial in $<span class="pp">|</span>\mathcal{S}<span class="pp">|</span>, <span class="pp">|</span>\mathcal{A}<span class="pp">|</span>$, independent of $\gamma$ — typically $O(10)$ iterations on a tabular problem <span class="pp">|</span> $O(\log((\text{init err})/\epsilon) / (1-\gamma))$ iterations for $\epsilon$-optimality — scales badly as $\gamma \to 1$ <span class="pp">|</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Prerequisites** <span class="pp">|</span> Full model $(P, R)$; linear solver for policy evaluation step <span class="pp">|</span> Full model; just iteration, no linear solve <span class="pp">|</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>**When to use which.** Policy iteration is preferred on small state spaces where you can afford the linear solve — converges in few iterations. Value iteration scales better in memory (no need to store $|\mathcal{S}| \times |\mathcal{S}|$ matrix) and parallelises trivially; standard for large tabular problems. Modified policy iteration (truncated evaluation) is a practical middle ground.</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>**Exercise 05** · *Lecture 2 — Dynamic programming · hard · proof*</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>Prove the Bellman optimality operator $T$ is a $\gamma$-contraction in the sup-norm $<span class="sc">\|</span>\cdot<span class="sc">\|</span>_\infty$.</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>Define $(TV)(s) = \max_a <span class="co">[</span><span class="ot">R(s, a) + \gamma \sum_{s'} P(s'|s, a) V(s')</span><span class="co">]</span>$.</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>For any two value functions $V, V'$:</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>(TV)(s) - (TV')(s)<span class="pp">|</span></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>&amp;= \left| \max_a <span class="co">[</span><span class="ot">R(s,a) + \gamma \sum_{s'} P(s'|s,a) V(s')</span><span class="co">]</span> - \max_a <span class="co">[</span><span class="ot">R(s,a) + \gamma \sum_{s'} P(s'|s,a) V'(s')</span><span class="co">]</span> \right| <span class="sc">\\</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>&amp;\le \max_a \gamma \left| \sum_{s'} P(s'|s,a) (V(s') - V'(s')) \right| <span class="sc">\\</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>&amp;\le \max_a \gamma \sum_{s'} P(s'|s,a) |V(s') - V'(s')| <span class="sc">\\</span></span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>&amp;\le \gamma \max_{s'} |V(s') - V'(s')| \;=\; \gamma <span class="sc">\|</span>V - V'<span class="sc">\|</span>_\infty.</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>The first inequality uses $|\max_a f(a) - \max_a g(a)| \le \max_a |f(a) - g(a)|$. The second uses the triangle inequality for the probability-weighted sum. The third uses $\sum_{s'} P(s'|s,a) = 1$ to bound the probability-weighted sup by the sup.</span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>Taking the sup over $s$: $<span class="sc">\|</span>TV - TV'<span class="sc">\|</span>_\infty \le \gamma \|V - V'\|_\infty$. $\quad\blacksquare$</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>**Consequence** (Banach fixed-point). $T$ has a unique fixed point $V^*$, and value iteration $V_{k+1} = TV_k$ converges geometrically: $\|V_k - V^*\|_\infty \le \gamma^k \|V_0 - V^*<span class="sc">\|</span>_\infty$.</span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a>**Exercise 06** · *Lecture 3 — TD learning · medium · comparison*</span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a>Explain the difference between SARSA and Q-learning. Give one example of an environment where they produce different policies and explain why.</span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a>**SARSA update** (on-policy):</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a>Q(s, a) \leftarrow Q(s, a) + \alpha <span class="co">[</span><span class="ot">r + \gamma Q(s', a') - Q(s, a)</span><span class="co">]</span>,</span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a>where $a'$ is the action *actually taken* in $s'$ under the current (behaviour) policy.</span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a>**Q-learning update** (off-policy):</span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a>Q(s, a) \leftarrow Q(s, a) + \alpha <span class="co">[</span><span class="ot">r + \gamma \max_{a'} Q(s', a') - Q(s, a)</span><span class="co">]</span>,</span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a>the target uses the *greedy* action in $s'$, regardless of what the agent will actually take.</span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a>**On-policy vs off-policy.** SARSA learns the value of the policy the agent is following (including its exploration noise). Q-learning learns the value of the *optimal* policy, assuming the agent will eventually be greedy.</span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a>**Example: cliff-walking.** A gridworld with a cliff along the edge; big negative reward for falling in, small negative step reward, goal at the end. With $\varepsilon$-greedy exploration:</span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Q-learning converges to the *optimal* policy — walk right next to the cliff for the shortest path. But during learning, the $\varepsilon$-exploration occasionally falls in, so *training return* is lower than SARSA's.</span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>SARSA learns a *safer* policy — stay farther from the cliff — because it accounts for the exploration noise still being present at execution. Training return is higher.</span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a>When $\varepsilon \to 0$ at the end, Q-learning's learned policy is the winner. If you must execute with exploration forever (noisy policy), SARSA's is.</span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a>**Exercise 07** · *Lecture 3 — TD learning · easy · calculation*</span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a>Given a sample transition $(s, a, r, s')$, write the TD(0) update for $V(s)$ and the Q-learning update for $Q(s, a)$. Name the quantity in brackets.</span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a>**TD(0) on $V$:**</span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a>V(s) \leftarrow V(s) + \alpha \underbrace{<span class="co">[</span><span class="ot">r + \gamma V(s') - V(s)</span><span class="co">]</span>}_{\text{TD error } \delta}.</span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a>**Q-learning on $Q$:**</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a>Q(s, a) \leftarrow Q(s, a) + \alpha \underbrace{<span class="co">[</span><span class="ot">r + \gamma \max_{a'} Q(s', a') - Q(s, a)</span><span class="co">]</span>}_{\text{TD error } \delta}.</span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a>The bracketed quantity $\delta$ is the **temporal-difference error**: the difference between a one-step bootstrapped estimate of the value ($r + \gamma$-discounted next-state value) and the current estimate. $\mathbb{E}<span class="co">[</span><span class="ot">\delta</span><span class="co">]</span> \to 0$ at the fixed point of the corresponding Bellman equation. Positive $\delta$ means the current estimate underestimates; negative means it overestimates.</span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a>**Exercise 08** · *Lecture 4 — Policy gradients · medium · derivation*</span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a>Derive the policy gradient theorem using the log-derivative trick. Start from $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}<span class="co">[</span><span class="ot">R(\tau)</span><span class="co">]</span>$.</span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a>Write $J(\theta) = \sum_\tau p_\theta(\tau) R(\tau)$ where $p_\theta(\tau) = \mu(s_0) \prod_t \pi_\theta(a_t|s_t) P(s_{t+1}|s_t, a_t)$.</span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a>\nabla_\theta J(\theta) = \sum_\tau \nabla_\theta p_\theta(\tau) \cdot R(\tau) = \sum_\tau p_\theta(\tau) \frac{\nabla_\theta p_\theta(\tau)}{p_\theta(\tau)} R(\tau) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \nabla_\theta \log p_\theta(\tau) \cdot R(\tau) \right].</span>
+<span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a>Now $\log p_\theta(\tau) = \log \mu(s_0) + \sum_t \log \pi_\theta(a_t|s_t) + \sum_t \log P(s_{t+1}|s_t, a_t)$. The initial distribution and transition kernel don't depend on $\theta$, so</span>
+<span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a>\nabla_\theta \log p_\theta(\tau) = \sum_t \nabla_\theta \log \pi_\theta(a_t | s_t).</span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a>Combining:</span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a>\boxed{\; \nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_t \nabla_\theta \log \pi_\theta(a_t | s_t) \cdot R(\tau) \right]. \;}</span>
+<span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a>**REINFORCE.** This expectation is estimated by Monte-Carlo sampling trajectories. The "log-derivative trick" is the key move: it turns an un-differentiable sampling procedure (you can't differentiate through $\tau \sim \pi_\theta$) into a differentiable expectation.</span>
+<span id="cb1-221"><a href="#cb1-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-222"><a href="#cb1-222" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-223"><a href="#cb1-223" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-224"><a href="#cb1-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a>**Exercise 09** · *Lecture 4 — Policy gradients · medium · variance*</span>
+<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a>Why do we subtract a baseline $b(s)$ from the return in REINFORCE? Show formally that a state-dependent baseline $b(s)$ does not bias the gradient.</span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a>The modified estimator is</span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a>\hat{g} = \sum_t \nabla_\theta \log \pi_\theta(a_t|s_t) \cdot (R_t - b(s_t)).</span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a>**No bias.** Compute $\mathbb{E}<span class="co">[</span><span class="ot">\nabla_\theta \log \pi_\theta(a_t|s_t) \cdot b(s_t)</span><span class="co">]</span>$. Condition on $s_t$:</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a>\mathbb{E}_{a_t \sim \pi_\theta(\cdot|s_t)}\! [\nabla_\theta \log \pi_\theta(a_t|s_t) \cdot b(s_t) \mid s_t] = b(s_t) \cdot \mathbb{E}_{a_t}[\nabla_\theta \log \pi_\theta(a_t|s_t)].</span>
+<span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a>The inner expectation vanishes:</span>
+<span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a>\mathbb{E}_{a_t \sim \pi_\theta}[\nabla_\theta \log \pi_\theta(a_t | s_t)] = \sum_a \pi_\theta(a|s_t) \frac{\nabla_\theta \pi_\theta(a|s_t)}{\pi_\theta(a|s_t)} = \sum_a \nabla_\theta \pi_\theta(a|s_t) = \nabla_\theta \sum_a \pi_\theta(a|s_t) = \nabla_\theta 1 = 0.</span>
+<span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a>So subtracting $b(s)$ doesn't change the mean. $\quad\blacksquare$</span>
+<span id="cb1-250"><a href="#cb1-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a>**Why it reduces variance.** The optimal $b^*(s) = V^\pi(s)$ makes the advantage $A(s, a) = Q^\pi(s, a) - V^\pi(s)$ have zero mean conditional on $s$, which in practice cuts the estimator's variance by orders of magnitude. **Actor-critic** = policy gradient + learned value function as baseline.</span>
+<span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-255"><a href="#cb1-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a>**Exercise 10** · *Lecture 5 — Deep RL practice · medium · architecture*</span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a>DQN uses three key design choices beyond vanilla Q-learning with a neural net: experience replay, target network, and double Q-learning. Explain what each solves.</span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-262"><a href="#cb1-262" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-263"><a href="#cb1-263" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-264"><a href="#cb1-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-265"><a href="#cb1-265" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Experience replay.** Store past transitions in a buffer and sample mini-batches for training. Solves two problems: (a) *correlated samples*: consecutive transitions are not iid, so direct training violates SGD assumptions; buffer shuffling decorrelates. (b) *sample efficiency*: each transition is used multiple times across updates rather than discarded after one use.</span>
+<span id="cb1-266"><a href="#cb1-266" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Target network.** Maintain a slowly-updated copy $Q_{\theta^-}$ of the Q-network used in the TD target $r + \gamma \max_{a'} Q_{\theta^-}(s', a')$. Solves *moving-target instability*: without it, both the current estimate and the target depend on the same $\theta$, so a gradient step shifts the target you were trying to hit, destabilising training. Target updates every $N$ steps (DQN uses $N = 10^4$).</span>
+<span id="cb1-267"><a href="#cb1-267" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Double Q-learning** (van Hasselt et al. 2015). Decouple action selection from action evaluation: use the online network to select the greedy action, use the target network to evaluate it. Target becomes $r + \gamma Q_{\theta^-}(s', \arg\max_{a'} Q_\theta(s', a'))$. Solves *maximisation bias*: $\max_a Q(s, a)$ overestimates $\max_a \mathbb{E}<span class="co">[</span><span class="ot">Q</span><span class="co">]</span>$ when $Q$ has noisy estimates — the max of a noisy signal is positively biased. Double DQN consistently outperforms vanilla DQN on Atari.</span>
+<span id="cb1-268"><a href="#cb1-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-269"><a href="#cb1-269" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-270"><a href="#cb1-270" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-271"><a href="#cb1-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-272"><a href="#cb1-272" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-273"><a href="#cb1-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a>**Exercise 11** · *Lecture 5 — Deep RL practice · hard · derivation*</span>
+<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a>Write down the PPO clipped surrogate objective. Explain the role of the clipping and why it is preferred over the earlier TRPO trust-region constraint.</span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-278"><a href="#cb1-278" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-280"><a href="#cb1-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-281"><a href="#cb1-281" aria-hidden="true" tabindex="-1"></a>Let $r_t(\theta) = \pi_\theta(a_t|s_t) / \pi_{\theta_{\text{old}}}(a_t|s_t)$ be the importance-sampling ratio and $\hat{A}_t$ an advantage estimate. The **PPO clipped objective** is</span>
+<span id="cb1-282"><a href="#cb1-282" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a>L^{\text{CLIP}}(\theta) = \mathbb{E}_t \left<span class="co">[</span><span class="ot"> \min\!\big( r_t(\theta) \hat{A}_t, \; \operatorname{clip}(r_t(\theta), 1 - \varepsilon, 1 + \varepsilon) \hat{A}_t \big) \right</span><span class="co">]</span>,</span>
+<span id="cb1-284"><a href="#cb1-284" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-285"><a href="#cb1-285" aria-hidden="true" tabindex="-1"></a>typically with $\varepsilon = 0.2$.</span>
+<span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a>**Role of clipping.** The ratio $r_t$ measures how far the new policy has drifted from the old one for action $a_t$. When $r_t$ exceeds $1 + \varepsilon$ (policy got much more likely to take $a_t$) and $\hat{A}_t &gt; 0$: the clip caps the objective at $(1 + \varepsilon)\hat{A}_t$, so further increasing $\pi_\theta(a_t|s_t)$ gains nothing — no incentive to push the policy far from $\pi_{\text{old}}$ in one step. When $r_t &lt; 1 - \varepsilon$ and $\hat{A}_t &lt; 0$: similar cap on the downside. The $\min$ ensures the clipped version is used only when it's more pessimistic than the unclipped — pessimism is a safety net.</span>
+<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a>**Why preferred over TRPO.** TRPO (Schulman et al. 2015) enforces $\mathbb{E}<span class="co">[</span><span class="ot">D_{\text{KL}}(\pi_{\text{old}} \| \pi_\theta)</span><span class="co">]</span> \le \delta$ via a quadratic approximation and conjugate gradient. PPO (Schulman et al. 2017) achieves similar "trust region" behaviour with:</span>
+<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>No second-order approximation — plain SGD / Adam.</span>
+<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>No hard constraint — differentiable penalty via clipping.</span>
+<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Multi-epoch minibatch training on one rollout batch.</span>
+<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-294"><a href="#cb1-294" aria-hidden="true" tabindex="-1"></a>Result: PPO matches or beats TRPO empirically, is dramatically simpler to implement, and is the current default for continuous-control policy gradient.</span>
+<span id="cb1-295"><a href="#cb1-295" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-296"><a href="#cb1-296" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-297"><a href="#cb1-297" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-298"><a href="#cb1-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-299"><a href="#cb1-299" aria-hidden="true" tabindex="-1"></a>::: {.exercise-card}</span>
+<span id="cb1-300"><a href="#cb1-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-301"><a href="#cb1-301" aria-hidden="true" tabindex="-1"></a>**Exercise 12** · *Lab 1 — Q-learning on FrozenLake · medium · tuning*</span>
+<span id="cb1-302"><a href="#cb1-302" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-303"><a href="#cb1-303" aria-hidden="true" tabindex="-1"></a>In FrozenLake-v1 (<span class="in">`is_slippery=True`</span>, slip probability $\approx 0.33$), Q-learning may fail to converge to the optimal policy with naive hyperparameters. Name three things you would check or change.</span>
+<span id="cb1-304"><a href="#cb1-304" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-305"><a href="#cb1-305" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-306"><a href="#cb1-306" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Show solution<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="cb1-307"><a href="#cb1-307" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-308"><a href="#cb1-308" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Exploration schedule.** $\varepsilon$ must decay slowly enough that every state-action pair is visited many times. Common bugs: $\varepsilon$ decays to $0$ in 1000 episodes but the problem needs $10^4$+; the agent gets stuck in a locally greedy policy that avoids the slippery goal path. Fix: $\varepsilon = \max(0.01, 1.0 / (1 + \text{episode}/C))$ with $C \sim 2000$, or $\varepsilon = 0.1$ held constant for the first 10 k episodes.</span>
+<span id="cb1-309"><a href="#cb1-309" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Learning rate.** $\alpha$ too large causes oscillation around the stochastic transitions (slip!); too small freezes learning. Fix: start $\alpha = 0.1$; if converges to a suboptimal policy, lower to $\alpha = 0.05$ or use state-action-dependent step size $1/(1 + N(s, a))$.</span>
+<span id="cb1-310"><a href="#cb1-310" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Discount factor** $\gamma$. Default $\gamma = 0.99$ is appropriate — the problem has long paths to the goal. $\gamma = 0.9$ is too myopic; the agent discounts the goal reward too heavily and settles for shorter but failing paths. $\gamma = 1$ is dangerous: the reward is only at the terminal state (success), and without discount the agent can't tell early steps apart from late ones.</span>
+<span id="cb1-311"><a href="#cb1-311" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-312"><a href="#cb1-312" aria-hidden="true" tabindex="-1"></a>**Fourth common bug.** Treating a *failed* episode (fell in a hole) with reward 0 instead of −1. The reward sparsity is the hardest part of FrozenLake — many implementations add a small negative step penalty (reward shaping) to speed learning, which changes the optimal policy slightly but keeps it near-optimal.</span>
+<span id="cb1-313"><a href="#cb1-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-314"><a href="#cb1-314" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="cb1-315"><a href="#cb1-315" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-316"><a href="#cb1-316" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-317"><a href="#cb1-317" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">script</span><span class="dt">&gt;</span></span>
+<span id="cb1-318"><a href="#cb1-318" aria-hidden="true" tabindex="-1"></a><span class="bu">document</span><span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">'DOMContentLoaded'</span><span class="op">,</span> <span class="kw">function</span>() {</span>
+<span id="cb1-319"><a href="#cb1-319" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cards <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>(<span class="bu">document</span><span class="op">.</span><span class="fu">querySelectorAll</span>(<span class="st">'.exercise-card'</span>))<span class="op">;</span></span>
+<span id="cb1-320"><a href="#cb1-320" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> shuffleBtn <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">getElementById</span>(<span class="st">'exercise-shuffle'</span>)<span class="op">;</span></span>
+<span id="cb1-321"><a href="#cb1-321" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> showAllBtn <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">getElementById</span>(<span class="st">'exercise-show-all'</span>)<span class="op">;</span></span>
+<span id="cb1-322"><a href="#cb1-322" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> counter <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">getElementById</span>(<span class="st">'exercise-count'</span>)<span class="op">;</span></span>
+<span id="cb1-323"><a href="#cb1-323" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> lastIdx <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-324"><a href="#cb1-324" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-325"><a href="#cb1-325" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">showAll</span>() {</span>
+<span id="cb1-326"><a href="#cb1-326" aria-hidden="true" tabindex="-1"></a>    cards<span class="op">.</span><span class="fu">forEach</span>(c <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">display</span> <span class="op">=</span> <span class="st">''</span>)<span class="op">;</span></span>
+<span id="cb1-327"><a href="#cb1-327" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> <span class="vs">`Showing all </span><span class="sc">${</span>cards<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb1-328"><a href="#cb1-328" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-329"><a href="#cb1-329" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">showRandom</span>() {</span>
+<span id="cb1-330"><a href="#cb1-330" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (cards<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-331"><a href="#cb1-331" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> idx<span class="op">;</span></span>
+<span id="cb1-332"><a href="#cb1-332" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> { idx <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(<span class="bu">Math</span><span class="op">.</span><span class="fu">random</span>() <span class="op">*</span> cards<span class="op">.</span><span class="at">length</span>)<span class="op">;</span> }</span>
+<span id="cb1-333"><a href="#cb1-333" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (cards<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">&amp;&amp;</span> idx <span class="op">===</span> lastIdx)<span class="op">;</span></span>
+<span id="cb1-334"><a href="#cb1-334" aria-hidden="true" tabindex="-1"></a>    lastIdx <span class="op">=</span> idx<span class="op">;</span></span>
+<span id="cb1-335"><a href="#cb1-335" aria-hidden="true" tabindex="-1"></a>    cards<span class="op">.</span><span class="fu">forEach</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">display</span> <span class="op">=</span> (i <span class="op">===</span> idx) <span class="op">?</span> <span class="st">''</span> <span class="op">:</span> <span class="st">'none'</span>)<span class="op">;</span></span>
+<span id="cb1-336"><a href="#cb1-336" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> <span class="vs">`Exercise </span><span class="sc">${</span>idx <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="vs"> of </span><span class="sc">${</span>cards<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb1-337"><a href="#cb1-337" aria-hidden="true" tabindex="-1"></a>    cards[idx]<span class="op">.</span><span class="fu">scrollIntoView</span>({ <span class="dt">behavior</span><span class="op">:</span> <span class="st">'smooth'</span><span class="op">,</span> <span class="dt">block</span><span class="op">:</span> <span class="st">'start'</span> })<span class="op">;</span></span>
+<span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-339"><a href="#cb1-339" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a>  shuffleBtn<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">'click'</span><span class="op">,</span> showRandom)<span class="op">;</span></span>
+<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a>  showAllBtn<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">'click'</span><span class="op">,</span> showAll)<span class="op">;</span></span>
+<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a>  <span class="fu">showAll</span>()<span class="op">;</span></span>
+<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">script</span><span class="dt">&gt;</span></span>
+<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>Return to the <span class="co">[</span><span class="ot">course home</span><span class="co">](index.qmd)</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Reinforcement Learning — a course by AIRINA Labs. Open-access, CC BY 4.0.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AIRINA-Labs/reinforcement-learning/edit/main/exercises.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/reinforcement-learning/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://airina-labs.github.io/courses/">
+<p>Catalogue</p>
+</a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/AIRINA-Labs/reinforcement-learning">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
