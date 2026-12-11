@@ -1,73 +1,225 @@
 ---
 title: "5 · Deep RL in practice"
-subtitle: "DQN, DDPG, SAC, PPO — and why RL is harder than it looks"
+subtitle: "DQN through Rainbow, DDPG / TD3 / SAC, model-based RL, and why training actually fails"
+description: "The deep-RL algorithm family tree with the engineering decisions that make each work, the common training failures, and a minimal DQN implementation on CartPole."
 ---
 
-::: {.callout-warning}
-### Status
-Draft outline — expanding with implementation gotchas.
-:::
+## What you'll get from this lecture
 
-## Deep RL algorithm map
+By the end of this page you'll be able to:
 
-| Algorithm | Action space | On/off-policy | Family |
-|---|---|---|---|
-| **DQN** | Discrete | Off-policy | Value-based |
-| **Double DQN**, Rainbow | Discrete | Off-policy | Value-based + improvements |
-| **DDPG**, TD3 | Continuous | Off-policy | Deterministic actor-critic |
-| **A2C**, A3C | Both | On-policy | Actor-critic |
-| **PPO** | Both | On-policy | Trust-region-ish actor-critic |
-| **SAC** | Continuous | Off-policy | Maximum-entropy actor-critic |
+- Explain why DQN's two tricks — experience replay and target networks — are what make $Q$-learning with function approximation work in practice.
+- Trace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.
+- Place DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC's entropy regularisation.
+- Diagnose common training failures — exploding $Q$-values, NaN losses, exploration collapse — and recognise the remedies.
 
-Modern defaults:
+## The DQN moment
 
-- **Discrete actions, Atari / grid**: DQN variant or PPO.
-- **Continuous actions, robotics / control**: SAC or PPO.
-- **Any-domain safe default**: PPO.
+Mnih et al. (2015, *Nature* 518:529) showed that a single architecture — convolutional net + $Q$-learning — could reach human-level performance on 49 Atari games from raw pixels. The headline was the result; the contribution was *two tricks that stabilise $Q$-learning with neural networks*.
 
-## The three sources of instability
+**Trick 1: experience replay.** Store transitions $(s, a, r, s', d)$ in a large buffer $\mathcal{D}$ (typically $10^5$–$10^6$ entries), then at each training step sample a mini-batch uniformly from $\mathcal{D}$ instead of using the most recent transition.
 
-### 1. Deadly triad
+Why it works: consecutive transitions from an episode are strongly correlated (the next state looks a lot like the current state). SGD assumes i.i.d. samples; feeding it correlated data breaks the assumption and destabilises training. Sampling from a large buffer approximately decorrelates the mini-batch.
 
-Function approximation + off-policy learning + bootstrapping = divergence (Sutton's "deadly triad"). DQN mitigates with:
+**Trick 2: target network.** The TD target
+$$
+y_t = r_t + \gamma \max_{a'} Q_{\theta^-}(s_{t+1}, a')
+$$
+uses a **frozen copy** $\theta^-$ of the online parameters $\theta$, updated every $N$ steps (typically $N = 10^4$ gradient steps) by setting $\theta^- \leftarrow \theta$.
 
-- **Experience replay**: store transitions, sample random batches — breaks correlation and makes learning nearly i.i.d.
-- **Target network**: use a frozen copy $Q_{\theta^-}$ for the TD target, synchronised every $N$ steps — stabilises the target.
+Why it works: without the frozen target, every SGD step on $\theta$ changes the target $y_t$ it's trying to match — a moving target. Combined with function approximation and off-policy sampling (Sutton's deadly triad), this causes $Q$-values to oscillate or diverge. The target network holds the goalposts still for $N$ steps at a time.
 
-### 2. Non-stationarity
+A third commonly reported trick in the Atari paper — **reward clipping** to $[-1, +1]$ — is useful in Atari specifically (reward scale varies wildly across games) but is unnecessary and sometimes harmful on tasks where reward magnitude carries information. Skip it unless you're explicitly reproducing Atari.
 
-Both the data distribution (because the policy changes) and the target (because $Q$ or $V$ changes) move during training. Methods that assume i.i.d. data (supervised learning intuitions) silently fail.
+## DQN, concretely
 
-### 3. Hyperparameter brittleness
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import gymnasium as gym
+import random
+from collections import deque
 
-RL training is notoriously fragile. Reported numbers in papers often average over many seeds because any single run can diverge, oscillate, or get stuck. Classical example: from the Henderson et al. paper "Deep Reinforcement Learning That Matters" (2017), the same PPO on the same environment gave wildly different results across 5 random seeds.
+class QNet(nn.Module):
+    def __init__(self, obs_dim: int, n_actions: int, hidden: int = 128):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(obs_dim, hidden), nn.LayerNorm(hidden), nn.ReLU(),
+            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.ReLU(),
+            nn.Linear(hidden, n_actions),
+        )
+    def forward(self, s): return self.net(s)
 
-**Mitigation**: run ≥5 seeds; report mean + CI; sanity check against a stable baseline from Stable-Baselines3.
+def train_dqn(env_id: str = "CartPole-v1", total_steps: int = 50_000,
+              batch_size: int = 128, gamma: float = 0.99, lr: float = 3e-4,
+              buffer_size: int = 50_000, target_sync: int = 500,
+              eps_start: float = 1.0, eps_end: float = 0.05, eps_decay: int = 10_000):
+    env = gym.make(env_id)
+    obs_dim = env.observation_space.shape[0]
+    n_actions = env.action_space.n
 
-## The reward-design trap
+    q_online = QNet(obs_dim, n_actions)
+    q_target = QNet(obs_dim, n_actions)
+    q_target.load_state_dict(q_online.state_dict())
+    opt = torch.optim.Adam(q_online.parameters(), lr=lr)
 
-For most non-game environments, **reward shaping** is where you spend most of the project's time. A dense, well-shaped reward trains in hours. A sparse reward may never train at all.
+    buffer: deque = deque(maxlen=buffer_size)
+    s, _ = env.reset()
+    ep_return, ep_returns = 0.0, []
 
-Three red flags that your reward is wrong:
+    for step in range(total_steps):
+        eps = max(eps_end, eps_start - (eps_start - eps_end) * step / eps_decay)
+        if random.random() < eps:
+            a = env.action_space.sample()
+        else:
+            with torch.no_grad():
+                a = int(q_online(torch.as_tensor(s, dtype=torch.float32)).argmax())
 
-- **Reward hacking**: agent finds a trajectory that maximises reward without solving the task. Famous: CoastRunners agent learning to drive in circles collecting power-ups instead of racing.
-- **Delayed credit assignment**: positive reward only at episode end — the agent can't tell which action mattered.
-- **Local optima**: a plausible but wrong behaviour collects moderate reward. The agent settles.
+        s_next, r, terminated, truncated, _ = env.step(a)
+        done = terminated or truncated
+        buffer.append((s, a, r, s_next, float(terminated)))  # bootstrap only on terminal
+        s = s_next
+        ep_return += r
+        if done:
+            ep_returns.append(ep_return)
+            ep_return, (s, _) = 0.0, env.reset()
 
-Design rewards that are:
+        if len(buffer) >= batch_size:
+            batch = random.sample(buffer, batch_size)
+            ss, aa, rr, ss2, dd = zip(*batch)
+            ss  = torch.as_tensor(ss,  dtype=torch.float32)
+            ss2 = torch.as_tensor(ss2, dtype=torch.float32)
+            aa  = torch.as_tensor(aa,  dtype=torch.long).unsqueeze(-1)
+            rr  = torch.as_tensor(rr,  dtype=torch.float32)
+            dd  = torch.as_tensor(dd,  dtype=torch.float32)
 
-- Dense when possible.
-- Shaped from intermediate goals, not just the terminal state.
-- Robust to the agent's attempt to game them — think like an adversary.
+            q_sa = q_online(ss).gather(1, aa).squeeze(-1)
+            with torch.no_grad():
+                q_next = q_target(ss2).max(dim=1).values
+                y = rr + gamma * (1.0 - dd) * q_next
+            loss = F.smooth_l1_loss(q_sa, y)  # Huber — robust to outliers
 
-## The practical pipeline
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(q_online.parameters(), max_norm=10.0)
+            opt.step()
 
-1. Start with Stable-Baselines3's PPO + default hyperparameters on your environment.
-2. If PPO doesn't train, suspect the reward first, the environment second, the algorithm last.
-3. Run 5 seeds. Report mean ± std.
-4. Compare to a scripted baseline (random policy, heuristic policy) — your RL agent should beat both by a margin.
-5. If you need better than PPO, try SAC (continuous) or DQN variants (discrete).
+        if step % target_sync == 0:
+            q_target.load_state_dict(q_online.state_dict())
 
-## Return
+    return q_online, ep_returns
+```
 
-To [course home](../index.qmd) · or try [Lab 1 · Q-learning on FrozenLake](../labs/01-qlearning-frozenlake.qmd)
+This hits the 500-return ceiling on CartPole-v1 in well under 50k steps on most seeds. Four small production choices worth flagging: Huber loss (`smooth_l1_loss`) is more forgiving than MSE when $Q$-values are briefly large; `LayerNorm` stabilises training on normalised and unnormalised observations alike; the terminal mask uses only `terminated`, not `truncated`, so the bootstrap target survives time-limit cutoffs correctly (van Hasselt, Doron et al. 2018 on time-limit bootstrapping); gradient clipping protects against occasional gradient spikes.
+
+## The DQN improvements that stuck
+
+**Double DQN** (van Hasselt, Guez, Silver 2016, *AAAI*, arXiv:1509.06461). The $\max$ operator in the TD target systematically *over-estimates* $Q^*$ because any noise in the $Q$-estimate feeds into the $\max$. Double DQN decouples action-selection from action-evaluation:
+$$
+y_t = r_t + \gamma \, Q_{\theta^-}\!\big(s_{t+1}, \arg\max_{a'} Q_\theta(s_{t+1}, a')\big).
+$$
+
+The online net picks the action; the target net values it. On Atari, Double DQN uniformly reduced over-estimation and improved final scores. It's a one-line code change; there's no reason not to use it.
+
+**Dueling DQN** (Wang, Schaul, Hessel et al. 2016, *ICML*, arXiv:1511.06581). Factor the $Q$-function as $Q(s, a) = V(s) + A(s, a)$, with two network heads sharing a torso:
+$$
+Q(s, a; \theta, \alpha, \beta) = V(s; \theta, \beta) + \Big(A(s, a; \theta, \alpha) - \tfrac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \theta, \alpha)\Big).
+$$
+
+The mean-subtraction fixes the identifiability issue ($V$ and $A$ would otherwise be ambiguous up to a constant). Helps when many actions have similar values at a state — the critic learns $V$ once instead of learning it implicitly from each $Q(s, a)$.
+
+**Prioritised experience replay** (Schaul, Quan, Antonoglou, Silver 2016, *ICLR*, arXiv:1511.05952). Sample transitions with probability proportional to $|{\text{TD error}}|^\alpha$, with importance-sampling weights to correct the bias. Transitions where the agent is surprised get replayed more. Non-trivial to implement correctly (the sum-tree data structure, the IS correction) but a solid boost on sparse-reward tasks.
+
+**Noisy networks** (Fortunato et al. 2018, *ICLR*, arXiv:1706.10295). Replace $\varepsilon$-greedy exploration with learned noise on the network weights. The noise scale is a parameter, trained end-to-end. Removes the exploration-schedule hyperparameter and gives state-dependent exploration.
+
+**Multi-step bootstrapping / $n$-step returns.** Use the $n$-step return $\sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n \max_{a'} Q_{\theta^-}(s_{t+n}, a')$ instead of the 1-step target. Trades off bias (the target is biased when the policy changes within the $n$ steps — we're off-policy) against variance (more real reward signal in the target). $n = 3$ is a common default.
+
+**Distributional RL (C51, QR-DQN)** (Bellemare, Dabney, Munos 2017, *ICML*, arXiv:1707.06887; Dabney, Rowland, Bellemare, Munos 2018). Learn the *distribution* over returns, not just the mean. Even when only the mean is used for the policy, the auxiliary objective of predicting the full distribution regularises the representation and improves performance.
+
+**Rainbow** (Hessel, Modayil, van Hasselt et al. 2018, *AAAI*, arXiv:1710.02298). Combines six of the above — Double DQN, Dueling, Prioritised replay, Multi-step, Distributional (C51), Noisy nets — into a single agent. Each improvement is largely orthogonal; stacking them gives state-of-the-art Atari performance from a single agent configuration. The paper's ablation is a textbook example of how to measure "which trick matters."
+
+## Continuous actions: DDPG, TD3, SAC
+
+For continuous action spaces, $\max_a Q(s, a)$ is intractable in general, so pure $Q$-learning doesn't directly apply. The fix is to learn a *deterministic* or *stochastic* actor jointly with the critic, with gradients flowing through the critic to shape the actor — the **deterministic policy gradient theorem** (Silver et al. 2014, *ICML*).
+
+**DDPG** (Lillicrap et al. 2015, *ICLR* 2016, arXiv:1509.02971). Deterministic policy $\mu_\theta(s)$ trained to maximise $Q_\phi(s, \mu_\theta(s))$; critic trained like DQN with target networks and replay. Powerful but notoriously brittle — sensitive to hyperparameters, slow to tune, prone to premature exploration collapse. Use it only if you specifically need deterministic policies.
+
+**TD3** — Twin Delayed DDPG (Fujimoto, Hoof, Meger 2018, *ICML*, arXiv:1802.09477). Three fixes to DDPG:
+
+1. *Twin critics.* Learn two $Q$-nets and use $\min(Q_{\phi_1}, Q_{\phi_2})$ as the TD target. Suppresses DDPG's over-estimation, same spirit as Double DQN.
+2. *Delayed policy updates.* Update the actor every $d$ critic steps (typically $d = 2$). The critic stabilises before the actor chases it.
+3. *Target-policy smoothing.* Add small noise to the target action, then clip. Regularises the critic and prevents it from over-fitting to sharp peaks in $Q$.
+
+TD3 is what DDPG should have been. Prefer it anywhere DDPG was the obvious choice.
+
+**SAC** — Soft Actor-Critic (Haarnoja, Zhou, Abbeel, Levine 2018, *ICML*, arXiv:1801.01290; revised 2018 version, arXiv:1812.05905). Stochastic Gaussian policy, maximum-entropy objective:
+$$
+J_{\text{SAC}}(\pi) = \mathbb{E}_{\tau \sim \pi}\!\left[\sum_t r_t + \alpha \, \mathcal{H}[\pi(\cdot \mid s_t)]\right].
+$$
+
+The entropy bonus $\alpha \, \mathcal{H}$ incentivises stochasticity — the policy only becomes deterministic where the return clearly demands it. In the Bellman backup, the usual $\max_{a'} Q$ is replaced by a soft-max $\mathbb{E}_{a' \sim \pi}[Q(s', a') - \alpha \log \pi(a' \mid s')]$. The temperature $\alpha$ can be tuned by a target-entropy constraint (the 2018 revision) — effectively self-tuning.
+
+SAC is the modern default for off-policy continuous control. It's sample-efficient (orders of magnitude better than PPO on MuJoCo tasks), stable across seeds, and almost hyperparameter-free once you set target entropy from the action-dim rule-of-thumb $-|\mathcal{A}|$.
+
+## Model-based RL, briefly
+
+Everything above is **model-free**: the agent never predicts $p(s' \mid s, a)$. Model-based RL learns a world model and uses it for planning, synthetic rollouts, or value estimation.
+
+**Dyna-style** (Sutton 1990): interleave real-environment steps with "imagined" transitions sampled from the learned model, used for extra $Q$-learning updates. Boosts sample efficiency when the model is accurate.
+
+**MuZero** (Schrittwieser et al. 2020, *Nature* 588:604; arXiv:1911.08265). Trains a latent dynamics model jointly with value and policy heads, uses MCTS at decision time — matching AlphaZero's performance on chess, shogi, and Go while also handling Atari. The core insight: the model doesn't need to predict pixel-level observations, only the *values and policies* downstream decisions will use. A clean separation of "what to predict" from "how to plan."
+
+**Dreamer v3** (Hafner, Pasukonis, Ba, Lillicrap 2024, *Nature*, arXiv:2301.04104). Trains an RSSM (recurrent state-space model) world model and does pure imagination-based training. Reaches strong performance across a benchmark of 150 tasks with a single hyperparameter configuration — a rare example of a deep-RL method that just works out of the box.
+
+Model-based RL is a live research area. Model-free is still the default when environment steps are cheap; model-based wins when steps are expensive and you can tolerate model bias.
+
+## Common training failures and how to diagnose them
+
+**$Q$-value explosion.** You see $Q$-values growing without bound (logs show $Q \to 10^5$ and climbing). Usually one of:
+
+- Reward scale too large (e.g., rewards of order $10^3$ with $\gamma = 0.99$ imply returns of order $10^5$ before they saturate — reward normalisation or clipping helps).
+- Target network not actually frozen (a bug — check gradients don't flow into $\theta^-$).
+- Gradient clipping not in place; a single bad batch blows up the net.
+
+**Loss goes to NaN.** Usually a reward-scale or numerical issue. Common causes: a `log(0)` from a policy that collapsed to deterministic; an exploding gradient that pushed weights into the regime where the next forward pass overflows; a learning rate too high. Check for `inf` in rewards and observations first, add gradient clipping, lower learning rate to $3 \times 10^{-4}$ (Adam's safe default).
+
+**Exploration collapse.** Return plateaus at a bad local policy; the agent stops exploring and never finds the good trajectory. Symptoms: entropy of the policy drops too fast; $\varepsilon$ decays to its floor before the agent has solved the task. Fix: slower $\varepsilon$ decay, higher entropy bonus (PPO/SAC), prioritised replay, intrinsic motivation (curiosity bonus), or simpler — a better-shaped reward.
+
+**Return is stochastic between seeds.** The same algorithm on the same environment gives wildly different learning curves across seeds. This is normal in deep RL (Henderson et al. 2018 *AAAI*, arXiv:1709.06560 "Deep Reinforcement Learning That Matters" — the paper every deep-RL paper cites to justify reporting more seeds). **Run at least 5 seeds, report mean and 95% bootstrap CI** (Agarwal, Schwarzer, Castro, Courville, Bellemare 2021 *NeurIPS* "Deep Reinforcement Learning at the Edge of the Statistical Precipice", arXiv:2108.13264, gives the right statistical tooling). A single seed means nothing.
+
+**Catastrophic forgetting in the replay buffer.** The buffer is dominated by stale, poor-quality trajectories from early training; the agent can't improve because its gradient updates average over bad data. Mitigation: use a smaller buffer (counterintuitively — forces the buffer to reflect recent-ish policy), prioritised replay, or reset the buffer when the policy improves dramatically.
+
+## Practical defaults that generalise
+
+- **Normalise observations.** Running mean/variance updated online. Even on bounded observations, this centres and scales to unit variance and helps optimisation.
+- **Normalise returns, not raw rewards.** Reward scale affects the value function; return normalisation (via a running estimate of return std) keeps the value target in a reasonable range.
+- **Layer norm, not batch norm.** Batch norm interacts badly with the small batches and non-stationary data distribution of RL. Layer norm is safe.
+- **Adam at $3 \times 10^{-4}$.** The default that survived from Kingma & Ba (2015) to Rainbow to SAC. Lower if you see instability; higher almost never helps.
+- **Log $Q$-values, episode return, action distribution, policy entropy, gradient norms.** Each catches a different failure mode. The hour you spend setting up good logging saves days of debugging.
+- **Benchmark against a strong baseline.** `stable-baselines3` (PPO, SAC, DQN) and `cleanrl` are both maintained; if your implementation can't match SB3's PPO on CartPole in 50k steps, you have a bug, not a research insight.
+
+## Honest caveats
+
+- Deep RL has a well-documented reproducibility problem. A 2018 result, re-run on 2024 PyTorch with the same hyperparameters, often looks different — library version drift (gym vs gymnasium, torch 1.x vs 2.x), small numerical changes in environments, and random-seed sensitivity all compound. Cite the exact commit when publishing.
+- The algorithm you pick matters less than most tutorials imply. Reward design, observation preprocessing, and environment stationarity usually dominate the algorithm choice. If PPO doesn't train, try the environment first, the reward second, SAC third. The algorithm is the last thing to blame.
+- "SOTA on Atari" is mostly solved; the frontier of deep RL has moved to fine-tuning foundation models (RLHF/RLAIF), robotics, and open-ended agentic tasks. Rainbow-style improvements on classic benchmarks are no longer the research frontier.
+
+## References
+
+- **Mnih, V., Kavukcuoglu, K., Silver, D. et al.** "Human-level control through deep reinforcement learning." *Nature* 518:529–533, 2015. The DQN paper.
+- **van Hasselt, H., Guez, A. & Silver, D.** "Deep reinforcement learning with double Q-learning." *AAAI* 2016. arXiv:1509.06461.
+- **Wang, Z., Schaul, T., Hessel, M., van Hasselt, H., Lanctot, M. & de Freitas, N.** "Dueling network architectures for deep reinforcement learning." *ICML* 2016. arXiv:1511.06581.
+- **Schaul, T., Quan, J., Antonoglou, I. & Silver, D.** "Prioritized experience replay." *ICLR* 2016. arXiv:1511.05952.
+- **Hessel, M., Modayil, J., van Hasselt, H. et al.** "Rainbow: Combining improvements in deep reinforcement learning." *AAAI* 2018. arXiv:1710.02298.
+- **Lillicrap, T. P., Hunt, J. J., Pritzel, A. et al.** "Continuous control with deep reinforcement learning." *ICLR* 2016. arXiv:1509.02971. The DDPG paper.
+- **Fujimoto, S., van Hoof, H. & Meger, D.** "Addressing function approximation error in actor-critic methods." *ICML* 2018. arXiv:1802.09477. The TD3 paper.
+- **Haarnoja, T., Zhou, A., Abbeel, P. & Levine, S.** "Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor." *ICML* 2018. arXiv:1801.01290.
+- **Schrittwieser, J., Antonoglou, I., Hubert, T. et al.** "Mastering Atari, Go, chess and shogi by planning with a learned model." *Nature* 588:604–609, 2020. The MuZero paper. arXiv:1911.08265.
+- **Hafner, D., Pasukonis, J., Ba, J. & Lillicrap, T.** "Mastering diverse control tasks through world models." *Nature* 2024. arXiv:2301.04104. The Dreamer v3 paper.
+- **Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D. & Meger, D.** "Deep reinforcement learning that matters." *AAAI* 2018. arXiv:1709.06560.
+- **Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A. & Bellemare, M. G.** "Deep reinforcement learning at the edge of the statistical precipice." *NeurIPS* 2021. arXiv:2108.13264.
+
+## Next
+
+Return to [course home](../index.qmd) · or try [Lab 1 · Q-learning on FrozenLake](../labs/01-qlearning-frozenlake.qmd).

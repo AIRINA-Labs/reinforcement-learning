@@ -1,75 +1,236 @@
 ---
 title: "4 · Policy gradients"
-subtitle: "REINFORCE, actor-critic, PPO — directly parametrising the policy"
+subtitle: "REINFORCE, actor-critic, TRPO, PPO — directly parametrising the policy"
+description: "The policy-gradient theorem from the log-derivative trick, variance reduction via baselines and GAE, and the lineage from REINFORCE through A2C/A3C to TRPO and PPO."
 ---
 
-::: {.callout-warning}
-### Status
-Draft outline — expanding with full derivation and PPO snippet.
-:::
+## What you'll get from this lecture
 
-## The alternative viewpoint
+By the end of this page you'll be able to:
 
-Value-based methods learn $Q^*$ and extract a policy. **Policy gradient** methods parametrise the policy directly $\pi_\theta(a \mid s)$ and improve $\theta$ by gradient ascent on expected return:
+- Derive the policy-gradient theorem from the log-derivative trick and explain why it works even though the trajectory distribution depends on $\theta$.
+- Prove that any state-dependent baseline $b(s)$ leaves the gradient unbiased, and understand why the value function $V^\pi(s)$ is a near-optimal choice.
+- Write down REINFORCE, actor-critic, A2C, and GAE, and see each as a different bias-variance point on the same estimator.
+- Explain the KL trust region in TRPO, and why PPO's clipped surrogate captures most of the benefit with first-order optimisation.
+
+## From value iteration to direct policy search
+
+Value-based methods (Lecture 3) learn $Q^*$ and extract a greedy policy. This works beautifully for discrete, small-ish action spaces, but it has three sharp limitations:
+
+1. **Continuous actions** force $\max_a Q(s,a)$ to be a sub-problem — tractable only for special $Q$-shapes.
+2. **Stochastic optimal policies** (partially observed MDPs, matrix games) can't be represented by a deterministic argmax.
+3. **$Q$-learning is off-policy and unstable** in the deep regime (the deadly triad — covered in Lecture 5).
+
+**Policy-gradient** methods parametrise the policy directly $\pi_\theta(a \mid s)$ — a neural network, say, with a Gaussian or categorical head — and do gradient ascent on the expected return
 $$
 J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_{t=0}^{T} \gamma^t r_t\right].
 $$
 
-The miracle: even though the distribution over trajectories depends on $\theta$, we can still compute $\nabla_\theta J$ via the **policy gradient theorem**:
+The miracle: even though the *distribution over trajectories* $\tau$ depends on $\theta$ (changing $\theta$ changes which transitions you see), the gradient $\nabla_\theta J$ is still an expectation we can estimate from samples.
+
+## The policy-gradient theorem
+
+Let $p_\theta(\tau)$ denote the probability of trajectory $\tau = (s_0, a_0, s_1, a_1, \ldots, s_T)$ under $\pi_\theta$:
 $$
-\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot G_t\right].
+p_\theta(\tau) = \mu_0(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t) \, p(s_{t+1} \mid s_t, a_t).
 $$
+
+Write the return as $R(\tau) = \sum_t \gamma^t r_t$. Then $J(\theta) = \int p_\theta(\tau) R(\tau) \, d\tau$ and
+$$
+\nabla_\theta J(\theta) = \int \nabla_\theta p_\theta(\tau) \, R(\tau) \, d\tau.
+$$
+
+The gradient of $p_\theta$ is intractable on its own, but the **log-derivative trick** $\nabla_\theta p = p \cdot \nabla_\theta \log p$ converts it into an expectation:
+$$
+\nabla_\theta J(\theta) = \int p_\theta(\tau) \, \nabla_\theta \log p_\theta(\tau) \, R(\tau) \, d\tau = \mathbb{E}_{\tau \sim \pi_\theta}\!\big[\nabla_\theta \log p_\theta(\tau) \, R(\tau)\big].
+$$
+
+Now the key observation: the transition kernel $p(s_{t+1} \mid s_t, a_t)$ and the initial distribution $\mu_0$ don't depend on $\theta$. Taking $\log$ and $\nabla_\theta$ of the trajectory factorisation,
+$$
+\nabla_\theta \log p_\theta(\tau) = \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t).
+$$
+
+So the model of the environment vanishes — the gradient only touches the policy:
+$$
+\boxed{\;\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot R(\tau)\right].\;}
+$$
+
+This is the **policy-gradient theorem** (Williams 1992; Sutton, McAllester, Singh, Mansour 1999). It's *model-free* — we never estimate $p(s' \mid s, a)$ — and it generalises to discounted, average-reward, and partially-observed settings with mild modifications.
+
+## Baselines and variance reduction
+
+The estimator above is unbiased but has brutal variance: at step $t$, we weight $\nabla \log \pi(a_t \mid s_t)$ by the *full* trajectory return $R(\tau)$, which depends on actions taken at every other step and all the environment's randomness.
+
+**Reward-to-go.** Actions at step $t$ can't affect rewards before $t$. Formally,
+$$
+\mathbb{E}_{\tau \sim \pi_\theta}\!\left[\nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot \sum_{t' < t} r_{t'}\right] = 0,
+$$
+which lets us drop past rewards from the weight without changing the mean. Define the reward-to-go $G_t = \sum_{t' \ge t} \gamma^{t'-t} r_{t'}$ and the gradient becomes
+$$
+\nabla_\theta J(\theta) = \mathbb{E}\!\left[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot G_t\right].
+$$
+
+**Baselines.** Any function $b(s)$ of the state alone — not of the action — can be subtracted without biasing the gradient:
+$$
+\mathbb{E}_{a \sim \pi_\theta(\cdot \mid s)}\!\big[\nabla_\theta \log \pi_\theta(a \mid s) \cdot b(s)\big] = b(s) \cdot \nabla_\theta \underbrace{\int \pi_\theta(a \mid s) \, da}_{= 1} = 0.
+$$
+
+Taking the outer expectation over $s$ gives the baseline-invariance result. So
+$$
+\nabla_\theta J(\theta) = \mathbb{E}\!\left[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot \big(G_t - b(s_t)\big)\right]
+$$
+is unbiased for *any* choice of $b$ — but the *variance* of the sample estimator depends strongly on $b$. The variance-minimising baseline is close to $V^\pi(s)$ (exactly so under mild assumptions; see Greensmith, Bartlett, Baxter 2004).
+
+Using $b(s) = V^\pi(s)$ turns the weight into the **advantage**
+$$
+A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s),
+$$
+which measures how much better action $a$ is than the average action under $\pi$ at state $s$.
 
 ## REINFORCE
 
-The simplest policy-gradient algorithm. Run a full episode, compute the return, update:
-$$
-\theta \leftarrow \theta + \alpha \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot G_t.
-$$
+The simplest policy-gradient algorithm, almost a direct transcription of the theorem (Williams 1992):
 
-Converges, but variance is enormous (the return $G_t$ depends on everything that happens *after* step $t$, most of which is random).
+```
+Initialise θ.
+Loop:
+    Collect an episode τ = (s_0, a_0, r_0, …, s_T) by running π_θ.
+    For t = 0, …, T-1:
+        G_t = Σ_{t' ≥ t} γ^{t'-t} r_{t'}
+    g = Σ_t ∇_θ log π_θ(a_t | s_t) · G_t
+    θ ← θ + α · g
+```
 
-**Variance reduction**: subtract a baseline $b(s_t)$ that doesn't depend on the action.
-$$
-\theta \leftarrow \theta + \alpha \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \cdot (G_t - b(s_t)).
-$$
-
-The optimal baseline is $V^\pi(s_t)$. This leads to **actor-critic**.
+With a learned baseline $\hat V_\phi$, replace $G_t$ with $G_t - \hat V_\phi(s_t)$ and fit $\hat V_\phi$ by regression on the observed returns in parallel. REINFORCE works on toy problems (CartPole, inverted pendulum) but is sample-inefficient on anything harder — it needs full episodes before any update, and the return estimator averages over too much randomness.
 
 ## Actor-critic
 
-Two networks:
-
-- **Actor**: policy $\pi_\theta(a \mid s)$, updated via policy gradient.
-- **Critic**: value estimate $V_\phi(s)$, updated via TD learning.
-
-Use the critic's value as the baseline; use the TD error $\delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$ as an estimate of the advantage $A(s_t, a_t) = Q(s_t, a_t) - V(s_t)$.
-
-## Proximal Policy Optimization (PPO)
-
-The modern workhorse. PPO's core insight: when you update $\theta$, don't move the policy too far from the data-collection policy — otherwise the gradient estimate becomes biased. PPO enforces this via a **clipped surrogate objective**:
+Instead of using the Monte Carlo return $G_t$, use a learned critic $V_\phi(s)$ and a bootstrapped **TD(0) advantage** estimate:
 $$
-L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\left(r_t(\theta) \hat{A}_t, \ \text{clip}(r_t(\theta), 1-\varepsilon, 1+\varepsilon) \hat{A}_t\right)\right]
+\hat A_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t).
 $$
-where $r_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\text{old}}}(a_t \mid s_t)$ is the importance ratio and $\hat{A}_t$ is an advantage estimate (often via Generalised Advantage Estimation — GAE).
 
-PPO became the default because:
+This is the TD error of the critic, which also serves as the advantage estimate for the actor. Two networks, two losses:
 
-- **Simple to implement.** No second-order gradients, no trust-region solver.
-- **Robust to hyperparameters.** Works out-of-the-box with reasonable defaults.
-- **Scales.** Used in AlphaStar, OpenAI Five, InstructGPT RLHF.
+- **Actor** maximises $\sum_t \log \pi_\theta(a_t \mid s_t) \cdot \text{stop\_grad}(\hat A_t)$.
+- **Critic** minimises $\sum_t \big(V_\phi(s_t) - (r_t + \gamma V_\phi(s_{t+1}))\big)^2$ — a half-MSE on the TD target.
 
-Reach for Stable-Baselines3's PPO implementation unless you have a specific reason to roll your own:
+**A2C** (Advantage Actor-Critic) runs this synchronously over a batch of parallel environments. **A3C** (Mnih et al. 2016, *ICML*, arXiv:1602.01783) ran it asynchronously across CPU workers; A2C came after, with a cleaner implementation that matched A3C's performance.
+
+Tradeoff: using TD(0) lowers variance (we don't see the whole future randomness) but introduces **bias** when the critic is wrong. Monte Carlo is unbiased but high-variance. **GAE** interpolates between the two.
+
+## Generalised Advantage Estimation
+
+Schulman, Moritz, Levine, Jordan, Abbeel (2015, *ICLR*; arXiv:1506.02438) defined a family of advantage estimators parametrised by $\lambda \in [0, 1]$:
+$$
+\hat A_t^{\text{GAE}(\gamma,\lambda)} = \sum_{k=0}^{\infty} (\gamma \lambda)^k \, \delta_{t+k}, \qquad \delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t).
+$$
+
+- $\lambda = 0$: $\hat A_t = \delta_t$, the TD(0) advantage — low variance, high bias.
+- $\lambda = 1$: $\hat A_t = G_t - V_\phi(s_t)$, the Monte Carlo advantage — unbiased, high variance.
+- $\lambda \in (0, 1)$ (typical: $0.9$–$0.97$): a weighted sum of $k$-step returns, trading bias for variance.
+
+GAE is the near-universal advantage estimator in modern on-policy deep RL. It plugs into A2C, TRPO, and PPO identically.
+
+## Trust-region policy optimization (TRPO)
+
+The problem with vanilla policy gradient: *how large a step* in $\theta$ is safe? Too small and training is slow; too large and the new policy is so different from the sampled trajectories that the gradient estimate becomes meaningless.
+
+Schulman, Levine, Moritz, Jordan, Abbeel (2015, *ICML*; arXiv:1502.05477) framed this as a constrained optimisation over the *policy distribution* rather than the parameters:
+$$
+\begin{aligned}
+\max_\theta \quad & \mathbb{E}_{s \sim \rho_{\theta_{\text{old}}}, \, a \sim \pi_{\theta_{\text{old}}}}\!\left[\frac{\pi_\theta(a \mid s)}{\pi_{\theta_{\text{old}}}(a \mid s)} \cdot \hat A^{\pi_{\theta_{\text{old}}}}(s, a)\right] \\
+\text{subject to} \quad & \mathbb{E}_s\!\left[\mathrm{KL}\big(\pi_{\theta_{\text{old}}}(\cdot \mid s) \,\|\, \pi_\theta(\cdot \mid s)\big)\right] \le \delta.
+\end{aligned}
+$$
+
+The KL ball guarantees that the surrogate objective (with importance ratio) is a trustworthy approximation to $J(\theta) - J(\theta_{\text{old}})$ within the ball. TRPO solves this with a linear approximation of the objective, a quadratic approximation of the KL (via the Fisher information matrix), and a conjugate-gradient inner solve.
+
+TRPO works — it was the first policy-gradient method to reliably train high-dimensional continuous-control policies — but the second-order machinery (Fisher-vector products, line search on the KL) is a pain to implement correctly, and doesn't play well with recurrent policies or GPU parallelism.
+
+## Proximal policy optimization (PPO)
+
+Schulman, Wolski, Dhariwal, Radford, Klimov (2017; arXiv:1707.06347) asked: can we get TRPO's trust-region behaviour with first-order optimisation?
+
+Define the importance ratio $r_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\text{old}}}(a_t \mid s_t)$. PPO's **clipped surrogate** is
+$$
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta) \, \hat A_t, \; \text{clip}\big(r_t(\theta), 1-\varepsilon, 1+\varepsilon\big) \, \hat A_t\Big)\right].
+$$
+
+**Why the clip works.** Consider a single $(s_t, a_t)$ pair with advantage $\hat A_t$:
+
+- If $\hat A_t > 0$ (action was better than average): we want to *increase* $\pi_\theta(a_t \mid s_t)$. The unclipped term $r_t(\theta) \hat A_t$ rewards pushing $r_t$ above 1, but the clipped term is capped at $(1+\varepsilon) \hat A_t$. The $\min$ picks whichever is smaller — so once $r_t > 1+\varepsilon$, the gradient flat-lines. No incentive to push the new policy further than $\varepsilon$ beyond the old.
+- If $\hat A_t < 0$ (action was worse than average): we want to *decrease* $\pi_\theta(a_t \mid s_t)$. Symmetric argument: the $\min$ clamps the surrogate at $(1-\varepsilon) \hat A_t$ once $r_t < 1-\varepsilon$. No incentive to push past $-\varepsilon$.
+
+The clip is a pessimistic bound on the gradient — it only allows updates that would move the policy in a controlled direction. Empirically this gives most of TRPO's stability without any of the second-order machinery. Typical $\varepsilon = 0.1$ or $0.2$.
+
+PPO is also usually trained with:
+
+- **Multiple epochs** per batch (3–10) — reuse the collected data more than once. The clipping is what makes this safe.
+- **Entropy bonus** $\beta \cdot \mathcal{H}[\pi_\theta(\cdot \mid s)]$ added to the objective to encourage exploration.
+- **Value-function loss** $(V_\phi(s_t) - \hat V_t^{\text{target}})^2$ trained jointly with the policy.
+- **GAE** for $\hat A_t$.
+
+PPO became the default on-policy algorithm because it scales to AlphaStar (Vinyals et al. 2019 *Nature*), OpenAI Five (OpenAI et al. 2019, arXiv:1912.06680), and the RLHF stages of InstructGPT, GPT-4, and Claude.
+
+## A minimal PPO loop in code
+
+The core update, using PyTorch and `gymnasium`. This isn't a production implementation — for that use `stable-baselines3` or `cleanrl` — but it shows the clip clearly.
 
 ```python
-from stable_baselines3 import PPO
-import gymnasium as gym
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
-env = gym.make("CartPole-v1")
-model = PPO("MlpPolicy", env, verbose=1)
-model.learn(total_timesteps=100_000)
+def ppo_update(policy, value, optimiser, states, actions, log_probs_old,
+               advantages, returns, clip_eps=0.2, n_epochs=4, batch_size=64):
+    advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
+    n = states.shape[0]
+    for _ in range(n_epochs):
+        idx = torch.randperm(n)
+        for start in range(0, n, batch_size):
+            b = idx[start:start + batch_size]
+            dist = policy(states[b])            # a torch.distributions object
+            log_probs_new = dist.log_prob(actions[b])
+            ratio = (log_probs_new - log_probs_old[b]).exp()
+
+            unclipped = ratio * advantages[b]
+            clipped = torch.clamp(ratio, 1 - clip_eps, 1 + clip_eps) * advantages[b]
+            policy_loss = -torch.min(unclipped, clipped).mean()
+
+            value_loss = F.mse_loss(value(states[b]).squeeze(-1), returns[b])
+            entropy = dist.entropy().mean()
+
+            loss = policy_loss + 0.5 * value_loss - 0.01 * entropy
+
+            optimiser.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(
+                list(policy.parameters()) + list(value.parameters()), max_norm=0.5)
+            optimiser.step()
 ```
+
+Advantages are normalised per batch (common practice, slightly biased but reduces variance substantially). The gradient is clipped to a global norm of 0.5 — standard. The value-loss coefficient $0.5$ and entropy coefficient $0.01$ are the PPO paper defaults.
+
+## Honest caveats
+
+- **PPO is not TRPO.** The clip is a heuristic; it doesn't literally constrain the KL. Pathological cases exist where PPO takes large KL steps despite the clip (Engstrom et al. 2020, arXiv:2005.12729 "Implementation Matters"). In practice this rarely bites, but it's worth knowing the claim is empirical, not theoretical.
+- **The 37 implementation details.** Ilyas, Engstrom, Santurkar et al. (2020) and the companion blog post *"The 37 Implementation Details of Proximal Policy Optimization"* (ICLR 2022 blog track) documented how much of PPO's performance comes from code-level tricks — observation normalisation, reward scaling, orthogonal initialisation, value-clipping, learning-rate annealing — not the clipped surrogate. If you re-implement PPO and it doesn't train, 90% of the time the bug is in these details.
+- **On-policy sample inefficiency.** PPO needs fresh data after every $K$-epoch update. Compared to off-policy methods like SAC (next lecture) it uses $5$–$100\times$ more environment interactions. Prefer PPO when environment steps are cheap (simulators, games); prefer off-policy when they're expensive (physical robots, expensive simulators).
+- **GAE's $\lambda$ is a real hyperparameter.** $\lambda = 0.95$ is a reasonable default, but on long-horizon sparse-reward problems lower $\lambda$ gives too much bias and higher $\lambda$ too much variance. Sweep it.
+
+## References
+
+- **Williams, Ronald J.** "Simple statistical gradient-following algorithms for connectionist reinforcement learning." *Machine Learning* 8:229–256, 1992. The REINFORCE paper.
+- **Sutton, R. S., McAllester, D., Singh, S. & Mansour, Y.** "Policy gradient methods for reinforcement learning with function approximation." *NeurIPS* 1999. The rigorous policy-gradient theorem for function approximation.
+- **Sutton, Richard S. & Andrew G. Barto.** *Reinforcement Learning: An Introduction* (2nd ed.). MIT Press, 2018. Chapter 13 covers everything in this lecture; free PDF at <http://incompleteideas.net/book/RLbook2020.pdf>.
+- **Mnih, V., Badia, A. P., Mirza, M. et al.** "Asynchronous methods for deep reinforcement learning." *ICML* 2016. arXiv:1602.01783. The A3C paper.
+- **Schulman, J., Moritz, P., Levine, S., Jordan, M. & Abbeel, P.** "High-dimensional continuous control using generalized advantage estimation." *ICLR* 2016. arXiv:1506.02438.
+- **Schulman, J., Levine, S., Moritz, P., Jordan, M. & Abbeel, P.** "Trust region policy optimization." *ICML* 2015. arXiv:1502.05477.
+- **Schulman, J., Wolski, F., Dhariwal, P., Radford, A. & Klimov, O.** "Proximal policy optimization algorithms." 2017. arXiv:1707.06347.
+- **Greensmith, E., Bartlett, P. L. & Baxter, J.** "Variance reduction techniques for gradient estimates in reinforcement learning." *JMLR* 5:1471–1530, 2004. The rigorous treatment of baselines.
+- **Engstrom, L., Ilyas, A., Santurkar, S. et al.** "Implementation matters in deep RL: A case study on PPO and TRPO." *ICLR* 2020. arXiv:2005.12729.
 
 ## Next
 
-→ [Lecture 5 · Deep RL in practice](05-deep-rl-practice.qmd)
+→ [Lecture 5 · Deep RL in practice](05-deep-rl-practice.qmd) — DQN, Rainbow, DDPG, SAC, model-based RL, and the training failures you'll actually hit.
