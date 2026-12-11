@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="The deep-RL algorithm family tree with the engineering decisions that make each work, the common training failures, and a minimal DQN implementation on CartPole.">
 
 <title>5 · Deep RL in practice – Reinforcement Learning — AIRINA Labs</title>
 <style>
@@ -535,16 +536,17 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#deep-rl-algorithm-map" id="toc-deep-rl-algorithm-map" class="nav-link active" data-scroll-target="#deep-rl-algorithm-map">Deep RL algorithm map</a></li>
-  <li><a href="#the-three-sources-of-instability" id="toc-the-three-sources-of-instability" class="nav-link" data-scroll-target="#the-three-sources-of-instability">The three sources of instability</a>
-  <ul class="collapse">
-  <li><a href="#deadly-triad" id="toc-deadly-triad" class="nav-link" data-scroll-target="#deadly-triad">1. Deadly triad</a></li>
-  <li><a href="#non-stationarity" id="toc-non-stationarity" class="nav-link" data-scroll-target="#non-stationarity">2. Non-stationarity</a></li>
-  <li><a href="#hyperparameter-brittleness" id="toc-hyperparameter-brittleness" class="nav-link" data-scroll-target="#hyperparameter-brittleness">3. Hyperparameter brittleness</a></li>
-  </ul></li>
-  <li><a href="#the-reward-design-trap" id="toc-the-reward-design-trap" class="nav-link" data-scroll-target="#the-reward-design-trap">The reward-design trap</a></li>
-  <li><a href="#the-practical-pipeline" id="toc-the-practical-pipeline" class="nav-link" data-scroll-target="#the-practical-pipeline">The practical pipeline</a></li>
-  <li><a href="#return" id="toc-return" class="nav-link" data-scroll-target="#return">Return</a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#the-dqn-moment" id="toc-the-dqn-moment" class="nav-link" data-scroll-target="#the-dqn-moment">The DQN moment</a></li>
+  <li><a href="#dqn-concretely" id="toc-dqn-concretely" class="nav-link" data-scroll-target="#dqn-concretely">DQN, concretely</a></li>
+  <li><a href="#the-dqn-improvements-that-stuck" id="toc-the-dqn-improvements-that-stuck" class="nav-link" data-scroll-target="#the-dqn-improvements-that-stuck">The DQN improvements that stuck</a></li>
+  <li><a href="#continuous-actions-ddpg-td3-sac" id="toc-continuous-actions-ddpg-td3-sac" class="nav-link" data-scroll-target="#continuous-actions-ddpg-td3-sac">Continuous actions: DDPG, TD3, SAC</a></li>
+  <li><a href="#model-based-rl-briefly" id="toc-model-based-rl-briefly" class="nav-link" data-scroll-target="#model-based-rl-briefly">Model-based RL, briefly</a></li>
+  <li><a href="#common-training-failures-and-how-to-diagnose-them" id="toc-common-training-failures-and-how-to-diagnose-them" class="nav-link" data-scroll-target="#common-training-failures-and-how-to-diagnose-them">Common training failures and how to diagnose them</a></li>
+  <li><a href="#practical-defaults-that-generalise" id="toc-practical-defaults-that-generalise" class="nav-link" data-scroll-target="#practical-defaults-that-generalise">Practical defaults that generalise</a></li>
+  <li><a href="#honest-caveats" id="toc-honest-caveats" class="nav-link" data-scroll-target="#honest-caveats">Honest caveats</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/reinforcement-learning/edit/main/lectures/05-deep-rl-practice.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/reinforcement-learning/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -555,9 +557,14 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-the-rl-problem.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/05-deep-rl-practice.html">5 · Deep RL in practice</a></li></ol></nav>
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">5 · Deep RL in practice</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">DQN, DDPG, SAC, PPO — and why RL is harder than it looks</p>
+<p class="subtitle lead">DQN through Rainbow, DDPG / TD3 / SAC, model-based RL, and why training actually fails</p>
 </div>
 
+<div>
+  <div class="description">
+    The deep-RL algorithm family tree with the engineering decisions that make each work, the common training failures, and a minimal DQN implementation on CartPole.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -572,131 +579,199 @@ window.Quarto = {
 </header>
 
 
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Status
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Draft outline — expanding with implementation gotchas.</p>
-</div>
-</div>
-<section id="deep-rl-algorithm-map" class="level2">
-<h2 class="anchored" data-anchor-id="deep-rl-algorithm-map">Deep RL algorithm map</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Algorithm</th>
-<th>Action space</th>
-<th>On/off-policy</th>
-<th>Family</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>DQN</strong></td>
-<td>Discrete</td>
-<td>Off-policy</td>
-<td>Value-based</td>
-</tr>
-<tr class="even">
-<td><strong>Double DQN</strong>, Rainbow</td>
-<td>Discrete</td>
-<td>Off-policy</td>
-<td>Value-based + improvements</td>
-</tr>
-<tr class="odd">
-<td><strong>DDPG</strong>, TD3</td>
-<td>Continuous</td>
-<td>Off-policy</td>
-<td>Deterministic actor-critic</td>
-</tr>
-<tr class="even">
-<td><strong>A2C</strong>, A3C</td>
-<td>Both</td>
-<td>On-policy</td>
-<td>Actor-critic</td>
-</tr>
-<tr class="odd">
-<td><strong>PPO</strong></td>
-<td>Both</td>
-<td>On-policy</td>
-<td>Trust-region-ish actor-critic</td>
-</tr>
-<tr class="even">
-<td><strong>SAC</strong></td>
-<td>Continuous</td>
-<td>Off-policy</td>
-<td>Maximum-entropy actor-critic</td>
-</tr>
-</tbody>
-</table>
-<p>Modern defaults:</p>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
 <ul>
-<li><strong>Discrete actions, Atari / grid</strong>: DQN variant or PPO.</li>
-<li><strong>Continuous actions, robotics / control</strong>: SAC or PPO.</li>
-<li><strong>Any-domain safe default</strong>: PPO.</li>
+<li>Explain why DQN’s two tricks — experience replay and target networks — are what make <span class="math inline">Q</span>-learning with function approximation work in practice.</li>
+<li>Trace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.</li>
+<li>Place DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC’s entropy regularisation.</li>
+<li>Diagnose common training failures — exploding <span class="math inline">Q</span>-values, NaN losses, exploration collapse — and recognise the remedies.</li>
 </ul>
 </section>
-<section id="the-three-sources-of-instability" class="level2">
-<h2 class="anchored" data-anchor-id="the-three-sources-of-instability">The three sources of instability</h2>
-<section id="deadly-triad" class="level3">
-<h3 class="anchored" data-anchor-id="deadly-triad">1. Deadly triad</h3>
-<p>Function approximation + off-policy learning + bootstrapping = divergence (Sutton’s “deadly triad”). DQN mitigates with:</p>
-<ul>
-<li><strong>Experience replay</strong>: store transitions, sample random batches — breaks correlation and makes learning nearly i.i.d.</li>
-<li><strong>Target network</strong>: use a frozen copy <span class="math inline">Q_{\theta^-}</span> for the TD target, synchronised every <span class="math inline">N</span> steps — stabilises the target.</li>
-</ul>
+<section id="the-dqn-moment" class="level2">
+<h2 class="anchored" data-anchor-id="the-dqn-moment">The DQN moment</h2>
+<p>Mnih et al.&nbsp;(2015, <em>Nature</em> 518:529) showed that a single architecture — convolutional net + <span class="math inline">Q</span>-learning — could reach human-level performance on 49 Atari games from raw pixels. The headline was the result; the contribution was <em>two tricks that stabilise <span class="math inline">Q</span>-learning with neural networks</em>.</p>
+<p><strong>Trick 1: experience replay.</strong> Store transitions <span class="math inline">(s, a, r, s', d)</span> in a large buffer <span class="math inline">\mathcal{D}</span> (typically <span class="math inline">10^5</span>–<span class="math inline">10^6</span> entries), then at each training step sample a mini-batch uniformly from <span class="math inline">\mathcal{D}</span> instead of using the most recent transition.</p>
+<p>Why it works: consecutive transitions from an episode are strongly correlated (the next state looks a lot like the current state). SGD assumes i.i.d. samples; feeding it correlated data breaks the assumption and destabilises training. Sampling from a large buffer approximately decorrelates the mini-batch.</p>
+<p><strong>Trick 2: target network.</strong> The TD target <span class="math display">
+y_t = r_t + \gamma \max_{a'} Q_{\theta^-}(s_{t+1}, a')
+</span> uses a <strong>frozen copy</strong> <span class="math inline">\theta^-</span> of the online parameters <span class="math inline">\theta</span>, updated every <span class="math inline">N</span> steps (typically <span class="math inline">N = 10^4</span> gradient steps) by setting <span class="math inline">\theta^- \leftarrow \theta</span>.</p>
+<p>Why it works: without the frozen target, every SGD step on <span class="math inline">\theta</span> changes the target <span class="math inline">y_t</span> it’s trying to match — a moving target. Combined with function approximation and off-policy sampling (Sutton’s deadly triad), this causes <span class="math inline">Q</span>-values to oscillate or diverge. The target network holds the goalposts still for <span class="math inline">N</span> steps at a time.</p>
+<p>A third commonly reported trick in the Atari paper — <strong>reward clipping</strong> to <span class="math inline">[-1, +1]</span> — is useful in Atari specifically (reward scale varies wildly across games) but is unnecessary and sometimes harmful on tasks where reward magnitude carries information. Skip it unless you’re explicitly reproducing Atari.</p>
 </section>
-<section id="non-stationarity" class="level3">
-<h3 class="anchored" data-anchor-id="non-stationarity">2. Non-stationarity</h3>
-<p>Both the data distribution (because the policy changes) and the target (because <span class="math inline">Q</span> or <span class="math inline">V</span> changes) move during training. Methods that assume i.i.d. data (supervised learning intuitions) silently fail.</p>
+<section id="dqn-concretely" class="level2">
+<h2 class="anchored" data-anchor-id="dqn-concretely">DQN, concretely</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn.functional <span class="im">as</span> F</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gymnasium <span class="im">as</span> gym</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> random</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> deque</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> QNet(nn.Module):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, obs_dim: <span class="bu">int</span>, n_actions: <span class="bu">int</span>, hidden: <span class="bu">int</span> <span class="op">=</span> <span class="dv">128</span>):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.net <span class="op">=</span> nn.Sequential(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            nn.Linear(obs_dim, hidden), nn.LayerNorm(hidden), nn.ReLU(),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.ReLU(),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>            nn.Linear(hidden, n_actions),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, s): <span class="cf">return</span> <span class="va">self</span>.net(s)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train_dqn(env_id: <span class="bu">str</span> <span class="op">=</span> <span class="st">"CartPole-v1"</span>, total_steps: <span class="bu">int</span> <span class="op">=</span> <span class="dv">50_000</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>              batch_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">128</span>, gamma: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.99</span>, lr: <span class="bu">float</span> <span class="op">=</span> <span class="fl">3e-4</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>              buffer_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">50_000</span>, target_sync: <span class="bu">int</span> <span class="op">=</span> <span class="dv">500</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>              eps_start: <span class="bu">float</span> <span class="op">=</span> <span class="fl">1.0</span>, eps_end: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.05</span>, eps_decay: <span class="bu">int</span> <span class="op">=</span> <span class="dv">10_000</span>):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    env <span class="op">=</span> gym.make(env_id)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    obs_dim <span class="op">=</span> env.observation_space.shape[<span class="dv">0</span>]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    n_actions <span class="op">=</span> env.action_space.n</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    q_online <span class="op">=</span> QNet(obs_dim, n_actions)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    q_target <span class="op">=</span> QNet(obs_dim, n_actions)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    q_target.load_state_dict(q_online.state_dict())</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    opt <span class="op">=</span> torch.optim.Adam(q_online.parameters(), lr<span class="op">=</span>lr)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">buffer</span>: deque <span class="op">=</span> deque(maxlen<span class="op">=</span>buffer_size)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    s, _ <span class="op">=</span> env.reset()</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    ep_return, ep_returns <span class="op">=</span> <span class="fl">0.0</span>, []</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(total_steps):</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        eps <span class="op">=</span> <span class="bu">max</span>(eps_end, eps_start <span class="op">-</span> (eps_start <span class="op">-</span> eps_end) <span class="op">*</span> step <span class="op">/</span> eps_decay)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> random.random() <span class="op">&lt;</span> eps:</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>            a <span class="op">=</span> env.action_space.sample()</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>                a <span class="op">=</span> <span class="bu">int</span>(q_online(torch.as_tensor(s, dtype<span class="op">=</span>torch.float32)).argmax())</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        s_next, r, terminated, truncated, _ <span class="op">=</span> env.step(a)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        done <span class="op">=</span> terminated <span class="kw">or</span> truncated</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        <span class="bu">buffer</span>.append((s, a, r, s_next, <span class="bu">float</span>(terminated)))  <span class="co"># bootstrap only on terminal</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> s_next</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        ep_return <span class="op">+=</span> r</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> done:</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>            ep_returns.append(ep_return)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>            ep_return, (s, _) <span class="op">=</span> <span class="fl">0.0</span>, env.reset()</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(<span class="bu">buffer</span>) <span class="op">&gt;=</span> batch_size:</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>            batch <span class="op">=</span> random.sample(<span class="bu">buffer</span>, batch_size)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>            ss, aa, rr, ss2, dd <span class="op">=</span> <span class="bu">zip</span>(<span class="op">*</span>batch)</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>            ss  <span class="op">=</span> torch.as_tensor(ss,  dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>            ss2 <span class="op">=</span> torch.as_tensor(ss2, dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>            aa  <span class="op">=</span> torch.as_tensor(aa,  dtype<span class="op">=</span>torch.<span class="bu">long</span>).unsqueeze(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>            rr  <span class="op">=</span> torch.as_tensor(rr,  dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>            dd  <span class="op">=</span> torch.as_tensor(dd,  dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>            q_sa <span class="op">=</span> q_online(ss).gather(<span class="dv">1</span>, aa).squeeze(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>                q_next <span class="op">=</span> q_target(ss2).<span class="bu">max</span>(dim<span class="op">=</span><span class="dv">1</span>).values</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>                y <span class="op">=</span> rr <span class="op">+</span> gamma <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> dd) <span class="op">*</span> q_next</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>            loss <span class="op">=</span> F.smooth_l1_loss(q_sa, y)  <span class="co"># Huber — robust to outliers</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>            opt.zero_grad()</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>            loss.backward()</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>            torch.nn.utils.clip_grad_norm_(q_online.parameters(), max_norm<span class="op">=</span><span class="fl">10.0</span>)</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>            opt.step()</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> step <span class="op">%</span> target_sync <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>            q_target.load_state_dict(q_online.state_dict())</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> q_online, ep_returns</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This hits the 500-return ceiling on CartPole-v1 in well under 50k steps on most seeds. Four small production choices worth flagging: Huber loss (<code>smooth_l1_loss</code>) is more forgiving than MSE when <span class="math inline">Q</span>-values are briefly large; <code>LayerNorm</code> stabilises training on normalised and unnormalised observations alike; the terminal mask uses only <code>terminated</code>, not <code>truncated</code>, so the bootstrap target survives time-limit cutoffs correctly (van Hasselt, Doron et al.&nbsp;2018 on time-limit bootstrapping); gradient clipping protects against occasional gradient spikes.</p>
 </section>
-<section id="hyperparameter-brittleness" class="level3">
-<h3 class="anchored" data-anchor-id="hyperparameter-brittleness">3. Hyperparameter brittleness</h3>
-<p>RL training is notoriously fragile. Reported numbers in papers often average over many seeds because any single run can diverge, oscillate, or get stuck. Classical example: from the Henderson et al.&nbsp;paper “Deep Reinforcement Learning That Matters” (2017), the same PPO on the same environment gave wildly different results across 5 random seeds.</p>
-<p><strong>Mitigation</strong>: run ≥5 seeds; report mean + CI; sanity check against a stable baseline from Stable-Baselines3.</p>
+<section id="the-dqn-improvements-that-stuck" class="level2">
+<h2 class="anchored" data-anchor-id="the-dqn-improvements-that-stuck">The DQN improvements that stuck</h2>
+<p><strong>Double DQN</strong> (van Hasselt, Guez, Silver 2016, <em>AAAI</em>, arXiv:1509.06461). The <span class="math inline">\max</span> operator in the TD target systematically <em>over-estimates</em> <span class="math inline">Q^*</span> because any noise in the <span class="math inline">Q</span>-estimate feeds into the <span class="math inline">\max</span>. Double DQN decouples action-selection from action-evaluation: <span class="math display">
+y_t = r_t + \gamma \, Q_{\theta^-}\!\big(s_{t+1}, \arg\max_{a'} Q_\theta(s_{t+1}, a')\big).
+</span></p>
+<p>The online net picks the action; the target net values it. On Atari, Double DQN uniformly reduced over-estimation and improved final scores. It’s a one-line code change; there’s no reason not to use it.</p>
+<p><strong>Dueling DQN</strong> (Wang, Schaul, Hessel et al.&nbsp;2016, <em>ICML</em>, arXiv:1511.06581). Factor the <span class="math inline">Q</span>-function as <span class="math inline">Q(s, a) = V(s) + A(s, a)</span>, with two network heads sharing a torso: <span class="math display">
+Q(s, a; \theta, \alpha, \beta) = V(s; \theta, \beta) + \Big(A(s, a; \theta, \alpha) - \tfrac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \theta, \alpha)\Big).
+</span></p>
+<p>The mean-subtraction fixes the identifiability issue (<span class="math inline">V</span> and <span class="math inline">A</span> would otherwise be ambiguous up to a constant). Helps when many actions have similar values at a state — the critic learns <span class="math inline">V</span> once instead of learning it implicitly from each <span class="math inline">Q(s, a)</span>.</p>
+<p><strong>Prioritised experience replay</strong> (Schaul, Quan, Antonoglou, Silver 2016, <em>ICLR</em>, arXiv:1511.05952). Sample transitions with probability proportional to <span class="math inline">|{\text{TD error}}|^\alpha</span>, with importance-sampling weights to correct the bias. Transitions where the agent is surprised get replayed more. Non-trivial to implement correctly (the sum-tree data structure, the IS correction) but a solid boost on sparse-reward tasks.</p>
+<p><strong>Noisy networks</strong> (Fortunato et al.&nbsp;2018, <em>ICLR</em>, arXiv:1706.10295). Replace <span class="math inline">\varepsilon</span>-greedy exploration with learned noise on the network weights. The noise scale is a parameter, trained end-to-end. Removes the exploration-schedule hyperparameter and gives state-dependent exploration.</p>
+<p><strong>Multi-step bootstrapping / <span class="math inline">n</span>-step returns.</strong> Use the <span class="math inline">n</span>-step return <span class="math inline">\sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n \max_{a'} Q_{\theta^-}(s_{t+n}, a')</span> instead of the 1-step target. Trades off bias (the target is biased when the policy changes within the <span class="math inline">n</span> steps — we’re off-policy) against variance (more real reward signal in the target). <span class="math inline">n = 3</span> is a common default.</p>
+<p><strong>Distributional RL (C51, QR-DQN)</strong> (Bellemare, Dabney, Munos 2017, <em>ICML</em>, arXiv:1707.06887; Dabney, Rowland, Bellemare, Munos 2018). Learn the <em>distribution</em> over returns, not just the mean. Even when only the mean is used for the policy, the auxiliary objective of predicting the full distribution regularises the representation and improves performance.</p>
+<p><strong>Rainbow</strong> (Hessel, Modayil, van Hasselt et al.&nbsp;2018, <em>AAAI</em>, arXiv:1710.02298). Combines six of the above — Double DQN, Dueling, Prioritised replay, Multi-step, Distributional (C51), Noisy nets — into a single agent. Each improvement is largely orthogonal; stacking them gives state-of-the-art Atari performance from a single agent configuration. The paper’s ablation is a textbook example of how to measure “which trick matters.”</p>
 </section>
-</section>
-<section id="the-reward-design-trap" class="level2">
-<h2 class="anchored" data-anchor-id="the-reward-design-trap">The reward-design trap</h2>
-<p>For most non-game environments, <strong>reward shaping</strong> is where you spend most of the project’s time. A dense, well-shaped reward trains in hours. A sparse reward may never train at all.</p>
-<p>Three red flags that your reward is wrong:</p>
-<ul>
-<li><strong>Reward hacking</strong>: agent finds a trajectory that maximises reward without solving the task. Famous: CoastRunners agent learning to drive in circles collecting power-ups instead of racing.</li>
-<li><strong>Delayed credit assignment</strong>: positive reward only at episode end — the agent can’t tell which action mattered.</li>
-<li><strong>Local optima</strong>: a plausible but wrong behaviour collects moderate reward. The agent settles.</li>
-</ul>
-<p>Design rewards that are:</p>
-<ul>
-<li>Dense when possible.</li>
-<li>Shaped from intermediate goals, not just the terminal state.</li>
-<li>Robust to the agent’s attempt to game them — think like an adversary.</li>
-</ul>
-</section>
-<section id="the-practical-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="the-practical-pipeline">The practical pipeline</h2>
+<section id="continuous-actions-ddpg-td3-sac" class="level2">
+<h2 class="anchored" data-anchor-id="continuous-actions-ddpg-td3-sac">Continuous actions: DDPG, TD3, SAC</h2>
+<p>For continuous action spaces, <span class="math inline">\max_a Q(s, a)</span> is intractable in general, so pure <span class="math inline">Q</span>-learning doesn’t directly apply. The fix is to learn a <em>deterministic</em> or <em>stochastic</em> actor jointly with the critic, with gradients flowing through the critic to shape the actor — the <strong>deterministic policy gradient theorem</strong> (Silver et al.&nbsp;2014, <em>ICML</em>).</p>
+<p><strong>DDPG</strong> (Lillicrap et al.&nbsp;2015, <em>ICLR</em> 2016, arXiv:1509.02971). Deterministic policy <span class="math inline">\mu_\theta(s)</span> trained to maximise <span class="math inline">Q_\phi(s, \mu_\theta(s))</span>; critic trained like DQN with target networks and replay. Powerful but notoriously brittle — sensitive to hyperparameters, slow to tune, prone to premature exploration collapse. Use it only if you specifically need deterministic policies.</p>
+<p><strong>TD3</strong> — Twin Delayed DDPG (Fujimoto, Hoof, Meger 2018, <em>ICML</em>, arXiv:1802.09477). Three fixes to DDPG:</p>
 <ol type="1">
-<li>Start with Stable-Baselines3’s PPO + default hyperparameters on your environment.</li>
-<li>If PPO doesn’t train, suspect the reward first, the environment second, the algorithm last.</li>
-<li>Run 5 seeds. Report mean ± std.</li>
-<li>Compare to a scripted baseline (random policy, heuristic policy) — your RL agent should beat both by a margin.</li>
-<li>If you need better than PPO, try SAC (continuous) or DQN variants (discrete).</li>
+<li><em>Twin critics.</em> Learn two <span class="math inline">Q</span>-nets and use <span class="math inline">\min(Q_{\phi_1}, Q_{\phi_2})</span> as the TD target. Suppresses DDPG’s over-estimation, same spirit as Double DQN.</li>
+<li><em>Delayed policy updates.</em> Update the actor every <span class="math inline">d</span> critic steps (typically <span class="math inline">d = 2</span>). The critic stabilises before the actor chases it.</li>
+<li><em>Target-policy smoothing.</em> Add small noise to the target action, then clip. Regularises the critic and prevents it from over-fitting to sharp peaks in <span class="math inline">Q</span>.</li>
 </ol>
+<p>TD3 is what DDPG should have been. Prefer it anywhere DDPG was the obvious choice.</p>
+<p><strong>SAC</strong> — Soft Actor-Critic (Haarnoja, Zhou, Abbeel, Levine 2018, <em>ICML</em>, arXiv:1801.01290; revised 2018 version, arXiv:1812.05905). Stochastic Gaussian policy, maximum-entropy objective: <span class="math display">
+J_{\text{SAC}}(\pi) = \mathbb{E}_{\tau \sim \pi}\!\left[\sum_t r_t + \alpha \, \mathcal{H}[\pi(\cdot \mid s_t)]\right].
+</span></p>
+<p>The entropy bonus <span class="math inline">\alpha \, \mathcal{H}</span> incentivises stochasticity — the policy only becomes deterministic where the return clearly demands it. In the Bellman backup, the usual <span class="math inline">\max_{a'} Q</span> is replaced by a soft-max <span class="math inline">\mathbb{E}_{a' \sim \pi}[Q(s', a') - \alpha \log \pi(a' \mid s')]</span>. The temperature <span class="math inline">\alpha</span> can be tuned by a target-entropy constraint (the 2018 revision) — effectively self-tuning.</p>
+<p>SAC is the modern default for off-policy continuous control. It’s sample-efficient (orders of magnitude better than PPO on MuJoCo tasks), stable across seeds, and almost hyperparameter-free once you set target entropy from the action-dim rule-of-thumb <span class="math inline">-|\mathcal{A}|</span>.</p>
 </section>
-<section id="return" class="level2">
-<h2 class="anchored" data-anchor-id="return">Return</h2>
-<p>To <a href="../index.html">course home</a> · or try <a href="../labs/01-qlearning-frozenlake.html">Lab 1 · Q-learning on FrozenLake</a></p>
+<section id="model-based-rl-briefly" class="level2">
+<h2 class="anchored" data-anchor-id="model-based-rl-briefly">Model-based RL, briefly</h2>
+<p>Everything above is <strong>model-free</strong>: the agent never predicts <span class="math inline">p(s' \mid s, a)</span>. Model-based RL learns a world model and uses it for planning, synthetic rollouts, or value estimation.</p>
+<p><strong>Dyna-style</strong> (Sutton 1990): interleave real-environment steps with “imagined” transitions sampled from the learned model, used for extra <span class="math inline">Q</span>-learning updates. Boosts sample efficiency when the model is accurate.</p>
+<p><strong>MuZero</strong> (Schrittwieser et al.&nbsp;2020, <em>Nature</em> 588:604; arXiv:1911.08265). Trains a latent dynamics model jointly with value and policy heads, uses MCTS at decision time — matching AlphaZero’s performance on chess, shogi, and Go while also handling Atari. The core insight: the model doesn’t need to predict pixel-level observations, only the <em>values and policies</em> downstream decisions will use. A clean separation of “what to predict” from “how to plan.”</p>
+<p><strong>Dreamer v3</strong> (Hafner, Pasukonis, Ba, Lillicrap 2024, <em>Nature</em>, arXiv:2301.04104). Trains an RSSM (recurrent state-space model) world model and does pure imagination-based training. Reaches strong performance across a benchmark of 150 tasks with a single hyperparameter configuration — a rare example of a deep-RL method that just works out of the box.</p>
+<p>Model-based RL is a live research area. Model-free is still the default when environment steps are cheap; model-based wins when steps are expensive and you can tolerate model bias.</p>
+</section>
+<section id="common-training-failures-and-how-to-diagnose-them" class="level2">
+<h2 class="anchored" data-anchor-id="common-training-failures-and-how-to-diagnose-them">Common training failures and how to diagnose them</h2>
+<p><strong><span class="math inline">Q</span>-value explosion.</strong> You see <span class="math inline">Q</span>-values growing without bound (logs show <span class="math inline">Q \to 10^5</span> and climbing). Usually one of:</p>
+<ul>
+<li>Reward scale too large (e.g., rewards of order <span class="math inline">10^3</span> with <span class="math inline">\gamma = 0.99</span> imply returns of order <span class="math inline">10^5</span> before they saturate — reward normalisation or clipping helps).</li>
+<li>Target network not actually frozen (a bug — check gradients don’t flow into <span class="math inline">\theta^-</span>).</li>
+<li>Gradient clipping not in place; a single bad batch blows up the net.</li>
+</ul>
+<p><strong>Loss goes to NaN.</strong> Usually a reward-scale or numerical issue. Common causes: a <code>log(0)</code> from a policy that collapsed to deterministic; an exploding gradient that pushed weights into the regime where the next forward pass overflows; a learning rate too high. Check for <code>inf</code> in rewards and observations first, add gradient clipping, lower learning rate to <span class="math inline">3 \times 10^{-4}</span> (Adam’s safe default).</p>
+<p><strong>Exploration collapse.</strong> Return plateaus at a bad local policy; the agent stops exploring and never finds the good trajectory. Symptoms: entropy of the policy drops too fast; <span class="math inline">\varepsilon</span> decays to its floor before the agent has solved the task. Fix: slower <span class="math inline">\varepsilon</span> decay, higher entropy bonus (PPO/SAC), prioritised replay, intrinsic motivation (curiosity bonus), or simpler — a better-shaped reward.</p>
+<p><strong>Return is stochastic between seeds.</strong> The same algorithm on the same environment gives wildly different learning curves across seeds. This is normal in deep RL (Henderson et al.&nbsp;2018 <em>AAAI</em>, arXiv:1709.06560 “Deep Reinforcement Learning That Matters” — the paper every deep-RL paper cites to justify reporting more seeds). <strong>Run at least 5 seeds, report mean and 95% bootstrap CI</strong> (Agarwal, Schwarzer, Castro, Courville, Bellemare 2021 <em>NeurIPS</em> “Deep Reinforcement Learning at the Edge of the Statistical Precipice”, arXiv:2108.13264, gives the right statistical tooling). A single seed means nothing.</p>
+<p><strong>Catastrophic forgetting in the replay buffer.</strong> The buffer is dominated by stale, poor-quality trajectories from early training; the agent can’t improve because its gradient updates average over bad data. Mitigation: use a smaller buffer (counterintuitively — forces the buffer to reflect recent-ish policy), prioritised replay, or reset the buffer when the policy improves dramatically.</p>
+</section>
+<section id="practical-defaults-that-generalise" class="level2">
+<h2 class="anchored" data-anchor-id="practical-defaults-that-generalise">Practical defaults that generalise</h2>
+<ul>
+<li><strong>Normalise observations.</strong> Running mean/variance updated online. Even on bounded observations, this centres and scales to unit variance and helps optimisation.</li>
+<li><strong>Normalise returns, not raw rewards.</strong> Reward scale affects the value function; return normalisation (via a running estimate of return std) keeps the value target in a reasonable range.</li>
+<li><strong>Layer norm, not batch norm.</strong> Batch norm interacts badly with the small batches and non-stationary data distribution of RL. Layer norm is safe.</li>
+<li><strong>Adam at <span class="math inline">3 \times 10^{-4}</span>.</strong> The default that survived from Kingma &amp; Ba (2015) to Rainbow to SAC. Lower if you see instability; higher almost never helps.</li>
+<li><strong>Log <span class="math inline">Q</span>-values, episode return, action distribution, policy entropy, gradient norms.</strong> Each catches a different failure mode. The hour you spend setting up good logging saves days of debugging.</li>
+<li><strong>Benchmark against a strong baseline.</strong> <code>stable-baselines3</code> (PPO, SAC, DQN) and <code>cleanrl</code> are both maintained; if your implementation can’t match SB3’s PPO on CartPole in 50k steps, you have a bug, not a research insight.</li>
+</ul>
+</section>
+<section id="honest-caveats" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats">Honest caveats</h2>
+<ul>
+<li>Deep RL has a well-documented reproducibility problem. A 2018 result, re-run on 2024 PyTorch with the same hyperparameters, often looks different — library version drift (gym vs gymnasium, torch 1.x vs 2.x), small numerical changes in environments, and random-seed sensitivity all compound. Cite the exact commit when publishing.</li>
+<li>The algorithm you pick matters less than most tutorials imply. Reward design, observation preprocessing, and environment stationarity usually dominate the algorithm choice. If PPO doesn’t train, try the environment first, the reward second, SAC third. The algorithm is the last thing to blame.</li>
+<li>“SOTA on Atari” is mostly solved; the frontier of deep RL has moved to fine-tuning foundation models (RLHF/RLAIF), robotics, and open-ended agentic tasks. Rainbow-style improvements on classic benchmarks are no longer the research frontier.</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Mnih, V., Kavukcuoglu, K., Silver, D. et al.</strong> “Human-level control through deep reinforcement learning.” <em>Nature</em> 518:529–533, 2015. The DQN paper.</li>
+<li><strong>van Hasselt, H., Guez, A. &amp; Silver, D.</strong> “Deep reinforcement learning with double Q-learning.” <em>AAAI</em> 2016. arXiv:1509.06461.</li>
+<li><strong>Wang, Z., Schaul, T., Hessel, M., van Hasselt, H., Lanctot, M. &amp; de Freitas, N.</strong> “Dueling network architectures for deep reinforcement learning.” <em>ICML</em> 2016. arXiv:1511.06581.</li>
+<li><strong>Schaul, T., Quan, J., Antonoglou, I. &amp; Silver, D.</strong> “Prioritized experience replay.” <em>ICLR</em> 2016. arXiv:1511.05952.</li>
+<li><strong>Hessel, M., Modayil, J., van Hasselt, H. et al.</strong> “Rainbow: Combining improvements in deep reinforcement learning.” <em>AAAI</em> 2018. arXiv:1710.02298.</li>
+<li><strong>Lillicrap, T. P., Hunt, J. J., Pritzel, A. et al.</strong> “Continuous control with deep reinforcement learning.” <em>ICLR</em> 2016. arXiv:1509.02971. The DDPG paper.</li>
+<li><strong>Fujimoto, S., van Hoof, H. &amp; Meger, D.</strong> “Addressing function approximation error in actor-critic methods.” <em>ICML</em> 2018. arXiv:1802.09477. The TD3 paper.</li>
+<li><strong>Haarnoja, T., Zhou, A., Abbeel, P. &amp; Levine, S.</strong> “Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor.” <em>ICML</em> 2018. arXiv:1801.01290.</li>
+<li><strong>Schrittwieser, J., Antonoglou, I., Hubert, T. et al.</strong> “Mastering Atari, Go, chess and shogi by planning with a learned model.” <em>Nature</em> 588:604–609, 2020. The MuZero paper. arXiv:1911.08265.</li>
+<li><strong>Hafner, D., Pasukonis, J., Ba, J. &amp; Lillicrap, T.</strong> “Mastering diverse control tasks through world models.” <em>Nature</em> 2024. arXiv:2301.04104. The Dreamer v3 paper.</li>
+<li><strong>Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D. &amp; Meger, D.</strong> “Deep reinforcement learning that matters.” <em>AAAI</em> 2018. arXiv:1709.06560.</li>
+<li><strong>Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A. &amp; Bellemare, M. G.</strong> “Deep reinforcement learning at the edge of the statistical precipice.” <em>NeurIPS</em> 2021. arXiv:2108.13264.</li>
+</ul>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>Return to <a href="../index.html">course home</a> · or try <a href="../labs/01-qlearning-frozenlake.html">Lab 1 · Q-learning on FrozenLake</a>.</p>
 
 
 <!-- -->
@@ -1291,79 +1366,231 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "5 · Deep RL in practice"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "DQN, DDPG, SAC, PPO — and why RL is harder than it looks"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">### Status</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>Draft outline — expanding with implementation gotchas.</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Deep RL algorithm map</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Algorithm <span class="pp">|</span> Action space <span class="pp">|</span> On/off-policy <span class="pp">|</span> Family <span class="pp">|</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **DQN** <span class="pp">|</span> Discrete <span class="pp">|</span> Off-policy <span class="pp">|</span> Value-based <span class="pp">|</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Double DQN**, Rainbow <span class="pp">|</span> Discrete <span class="pp">|</span> Off-policy <span class="pp">|</span> Value-based + improvements <span class="pp">|</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **DDPG**, TD3 <span class="pp">|</span> Continuous <span class="pp">|</span> Off-policy <span class="pp">|</span> Deterministic actor-critic <span class="pp">|</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **A2C**, A3C <span class="pp">|</span> Both <span class="pp">|</span> On-policy <span class="pp">|</span> Actor-critic <span class="pp">|</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **PPO** <span class="pp">|</span> Both <span class="pp">|</span> On-policy <span class="pp">|</span> Trust-region-ish actor-critic <span class="pp">|</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **SAC** <span class="pp">|</span> Continuous <span class="pp">|</span> Off-policy <span class="pp">|</span> Maximum-entropy actor-critic <span class="pp">|</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>Modern defaults:</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Discrete actions, Atari / grid**: DQN variant or PPO.</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Continuous actions, robotics / control**: SAC or PPO.</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Any-domain safe default**: PPO.</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## The three sources of instability</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1. Deadly triad</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>Function approximation + off-policy learning + bootstrapping = divergence (Sutton's "deadly triad"). DQN mitigates with:</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Experience replay**: store transitions, sample random batches — breaks correlation and makes learning nearly i.i.d.</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Target network**: use a frozen copy $Q_{\theta^-}$ for the TD target, synchronised every $N$ steps — stabilises the target.</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2. Non-stationarity</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>Both the data distribution (because the policy changes) and the target (because $Q$ or $V$ changes) move during training. Methods that assume i.i.d. data (supervised learning intuitions) silently fail.</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">### 3. Hyperparameter brittleness</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>RL training is notoriously fragile. Reported numbers in papers often average over many seeds because any single run can diverge, oscillate, or get stuck. Classical example: from the Henderson et al. paper "Deep Reinforcement Learning That Matters" (2017), the same PPO on the same environment gave wildly different results across 5 random seeds.</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>**Mitigation**: run ≥5 seeds; report mean + CI; sanity check against a stable baseline from Stable-Baselines3.</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## The reward-design trap</span></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>For most non-game environments, **reward shaping** is where you spend most of the project's time. A dense, well-shaped reward trains in hours. A sparse reward may never train at all.</span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>Three red flags that your reward is wrong:</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Reward hacking**: agent finds a trajectory that maximises reward without solving the task. Famous: CoastRunners agent learning to drive in circles collecting power-ups instead of racing.</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Delayed credit assignment**: positive reward only at episode end — the agent can't tell which action mattered.</span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Local optima**: a plausible but wrong behaviour collects moderate reward. The agent settles.</span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>Design rewards that are:</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Dense when possible.</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Shaped from intermediate goals, not just the terminal state.</span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Robust to the agent's attempt to game them — think like an adversary.</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="fu">## The practical pipeline</span></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Start with Stable-Baselines3's PPO + default hyperparameters on your environment.</span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>If PPO doesn't train, suspect the reward first, the environment second, the algorithm last.</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Run 5 seeds. Report mean ± std.</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Compare to a scripted baseline (random policy, heuristic policy) — your RL agent should beat both by a margin.</span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>If you need better than PPO, try SAC (continuous) or DQN variants (discrete).</span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="fu">## Return</span></span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>To <span class="co">[</span><span class="ot">course home</span><span class="co">](../index.qmd)</span> · or try <span class="co">[</span><span class="ot">Lab 1 · Q-learning on FrozenLake</span><span class="co">](../labs/01-qlearning-frozenlake.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "5 · Deep RL in practice"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "DQN through Rainbow, DDPG / TD3 / SAC, model-based RL, and why training actually fails"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "The deep-RL algorithm family tree with the engineering decisions that make each work, the common training failures, and a minimal DQN implementation on CartPole."</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Explain why DQN's two tricks — experience replay and target networks — are what make $Q$-learning with function approximation work in practice.</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Trace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Place DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC's entropy regularisation.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Diagnose common training failures — exploding $Q$-values, NaN losses, exploration collapse — and recognise the remedies.</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## The DQN moment</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>Mnih et al. (2015, *Nature* 518:529) showed that a single architecture — convolutional net + $Q$-learning — could reach human-level performance on 49 Atari games from raw pixels. The headline was the result; the contribution was *two tricks that stabilise $Q$-learning with neural networks*.</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>**Trick 1: experience replay.** Store transitions $(s, a, r, s', d)$ in a large buffer $\mathcal{D}$ (typically $10^5$–$10^6$ entries), then at each training step sample a mini-batch uniformly from $\mathcal{D}$ instead of using the most recent transition.</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>Why it works: consecutive transitions from an episode are strongly correlated (the next state looks a lot like the current state). SGD assumes i.i.d. samples; feeding it correlated data breaks the assumption and destabilises training. Sampling from a large buffer approximately decorrelates the mini-batch.</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>**Trick 2: target network.** The TD target</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>y_t = r_t + \gamma \max_{a'} Q_{\theta^-}(s_{t+1}, a')</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>uses a **frozen copy** $\theta^-$ of the online parameters $\theta$, updated every $N$ steps (typically $N = 10^4$ gradient steps) by setting $\theta^- \leftarrow \theta$.</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>Why it works: without the frozen target, every SGD step on $\theta$ changes the target $y_t$ it's trying to match — a moving target. Combined with function approximation and off-policy sampling (Sutton's deadly triad), this causes $Q$-values to oscillate or diverge. The target network holds the goalposts still for $N$ steps at a time.</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>A third commonly reported trick in the Atari paper — **reward clipping** to $<span class="co">[</span><span class="ot">-1, +1</span><span class="co">]</span>$ — is useful in Atari specifically (reward scale varies wildly across games) but is unnecessary and sometimes harmful on tasks where reward magnitude carries information. Skip it unless you're explicitly reproducing Atari.</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">## DQN, concretely</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn.functional <span class="im">as</span> F</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gymnasium <span class="im">as</span> gym</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> random</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> deque</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> QNet(nn.Module):</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, obs_dim: <span class="bu">int</span>, n_actions: <span class="bu">int</span>, hidden: <span class="bu">int</span> <span class="op">=</span> <span class="dv">128</span>):</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.net <span class="op">=</span> nn.Sequential(</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>            nn.Linear(obs_dim, hidden), nn.LayerNorm(hidden), nn.ReLU(),</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.ReLU(),</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>            nn.Linear(hidden, n_actions),</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, s): <span class="cf">return</span> <span class="va">self</span>.net(s)</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train_dqn(env_id: <span class="bu">str</span> <span class="op">=</span> <span class="st">"CartPole-v1"</span>, total_steps: <span class="bu">int</span> <span class="op">=</span> <span class="dv">50_000</span>,</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>              batch_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">128</span>, gamma: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.99</span>, lr: <span class="bu">float</span> <span class="op">=</span> <span class="fl">3e-4</span>,</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>              buffer_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">50_000</span>, target_sync: <span class="bu">int</span> <span class="op">=</span> <span class="dv">500</span>,</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>              eps_start: <span class="bu">float</span> <span class="op">=</span> <span class="fl">1.0</span>, eps_end: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.05</span>, eps_decay: <span class="bu">int</span> <span class="op">=</span> <span class="dv">10_000</span>):</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>    env <span class="op">=</span> gym.make(env_id)</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    obs_dim <span class="op">=</span> env.observation_space.shape[<span class="dv">0</span>]</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>    n_actions <span class="op">=</span> env.action_space.n</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>    q_online <span class="op">=</span> QNet(obs_dim, n_actions)</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>    q_target <span class="op">=</span> QNet(obs_dim, n_actions)</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>    q_target.load_state_dict(q_online.state_dict())</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>    opt <span class="op">=</span> torch.optim.Adam(q_online.parameters(), lr<span class="op">=</span>lr)</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>    <span class="bu">buffer</span>: deque <span class="op">=</span> deque(maxlen<span class="op">=</span>buffer_size)</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>    s, _ <span class="op">=</span> env.reset()</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>    ep_return, ep_returns <span class="op">=</span> <span class="fl">0.0</span>, []</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(total_steps):</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>        eps <span class="op">=</span> <span class="bu">max</span>(eps_end, eps_start <span class="op">-</span> (eps_start <span class="op">-</span> eps_end) <span class="op">*</span> step <span class="op">/</span> eps_decay)</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> random.random() <span class="op">&lt;</span> eps:</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>            a <span class="op">=</span> env.action_space.sample()</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>                a <span class="op">=</span> <span class="bu">int</span>(q_online(torch.as_tensor(s, dtype<span class="op">=</span>torch.float32)).argmax())</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>        s_next, r, terminated, truncated, _ <span class="op">=</span> env.step(a)</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>        done <span class="op">=</span> terminated <span class="kw">or</span> truncated</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>        <span class="bu">buffer</span>.append((s, a, r, s_next, <span class="bu">float</span>(terminated)))  <span class="co"># bootstrap only on terminal</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> s_next</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>        ep_return <span class="op">+=</span> r</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> done:</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>            ep_returns.append(ep_return)</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>            ep_return, (s, _) <span class="op">=</span> <span class="fl">0.0</span>, env.reset()</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(<span class="bu">buffer</span>) <span class="op">&gt;=</span> batch_size:</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>            batch <span class="op">=</span> random.sample(<span class="bu">buffer</span>, batch_size)</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>            ss, aa, rr, ss2, dd <span class="op">=</span> <span class="bu">zip</span>(<span class="op">*</span>batch)</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>            ss  <span class="op">=</span> torch.as_tensor(ss,  dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>            ss2 <span class="op">=</span> torch.as_tensor(ss2, dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>            aa  <span class="op">=</span> torch.as_tensor(aa,  dtype<span class="op">=</span>torch.<span class="bu">long</span>).unsqueeze(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>            rr  <span class="op">=</span> torch.as_tensor(rr,  dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>            dd  <span class="op">=</span> torch.as_tensor(dd,  dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>            q_sa <span class="op">=</span> q_online(ss).gather(<span class="dv">1</span>, aa).squeeze(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>                q_next <span class="op">=</span> q_target(ss2).<span class="bu">max</span>(dim<span class="op">=</span><span class="dv">1</span>).values</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>                y <span class="op">=</span> rr <span class="op">+</span> gamma <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> dd) <span class="op">*</span> q_next</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>            loss <span class="op">=</span> F.smooth_l1_loss(q_sa, y)  <span class="co"># Huber — robust to outliers</span></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>            opt.zero_grad()</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>            loss.backward()</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>            torch.nn.utils.clip_grad_norm_(q_online.parameters(), max_norm<span class="op">=</span><span class="fl">10.0</span>)</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>            opt.step()</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> step <span class="op">%</span> target_sync <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>            q_target.load_state_dict(q_online.state_dict())</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> q_online, ep_returns</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>This hits the 500-return ceiling on CartPole-v1 in well under 50k steps on most seeds. Four small production choices worth flagging: Huber loss (<span class="in">`smooth_l1_loss`</span>) is more forgiving than MSE when $Q$-values are briefly large; <span class="in">`LayerNorm`</span> stabilises training on normalised and unnormalised observations alike; the terminal mask uses only <span class="in">`terminated`</span>, not <span class="in">`truncated`</span>, so the bootstrap target survives time-limit cutoffs correctly (van Hasselt, Doron et al. 2018 on time-limit bootstrapping); gradient clipping protects against occasional gradient spikes.</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="fu">## The DQN improvements that stuck</span></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a>**Double DQN** (van Hasselt, Guez, Silver 2016, *AAAI*, arXiv:1509.06461). The $\max$ operator in the TD target systematically *over-estimates* $Q^*$ because any noise in the $Q$-estimate feeds into the $\max$. Double DQN decouples action-selection from action-evaluation:</span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>y_t = r_t + \gamma \, Q_{\theta^-}<span class="sc">\!</span>\big(s_{t+1}, \arg\max_{a'} Q_\theta(s_{t+1}, a')\big).</span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a>The online net picks the action; the target net values it. On Atari, Double DQN uniformly reduced over-estimation and improved final scores. It's a one-line code change; there's no reason not to use it.</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>**Dueling DQN** (Wang, Schaul, Hessel et al. 2016, *ICML*, arXiv:1511.06581). Factor the $Q$-function as $Q(s, a) = V(s) + A(s, a)$, with two network heads sharing a torso:</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>Q(s, a; \theta, \alpha, \beta) = V(s; \theta, \beta) + \Big(A(s, a; \theta, \alpha) - \tfrac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \theta, \alpha)\Big).</span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>The mean-subtraction fixes the identifiability issue ($V$ and $A$ would otherwise be ambiguous up to a constant). Helps when many actions have similar values at a state — the critic learns $V$ once instead of learning it implicitly from each $Q(s, a)$.</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>**Prioritised experience replay** (Schaul, Quan, Antonoglou, Silver 2016, *ICLR*, arXiv:1511.05952). Sample transitions with probability proportional to $|{\text{TD error}}|^\alpha$, with importance-sampling weights to correct the bias. Transitions where the agent is surprised get replayed more. Non-trivial to implement correctly (the sum-tree data structure, the IS correction) but a solid boost on sparse-reward tasks.</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>**Noisy networks** (Fortunato et al. 2018, *ICLR*, arXiv:1706.10295). Replace $\varepsilon$-greedy exploration with learned noise on the network weights. The noise scale is a parameter, trained end-to-end. Removes the exploration-schedule hyperparameter and gives state-dependent exploration.</span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a>**Multi-step bootstrapping / $n$-step returns.** Use the $n$-step return $\sum_{k=0}^{n-1} \gamma^k r_{t+k} + \gamma^n \max_{a'} Q_{\theta^-}(s_{t+n}, a')$ instead of the 1-step target. Trades off bias (the target is biased when the policy changes within the $n$ steps — we're off-policy) against variance (more real reward signal in the target). $n = 3$ is a common default.</span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>**Distributional RL (C51, QR-DQN)** (Bellemare, Dabney, Munos 2017, *ICML*, arXiv:1707.06887; Dabney, Rowland, Bellemare, Munos 2018). Learn the *distribution* over returns, not just the mean. Even when only the mean is used for the policy, the auxiliary objective of predicting the full distribution regularises the representation and improves performance.</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a>**Rainbow** (Hessel, Modayil, van Hasselt et al. 2018, *AAAI*, arXiv:1710.02298). Combines six of the above — Double DQN, Dueling, Prioritised replay, Multi-step, Distributional (C51), Noisy nets — into a single agent. Each improvement is largely orthogonal; stacking them gives state-of-the-art Atari performance from a single agent configuration. The paper's ablation is a textbook example of how to measure "which trick matters."</span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a><span class="fu">## Continuous actions: DDPG, TD3, SAC</span></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>For continuous action spaces, $\max_a Q(s, a)$ is intractable in general, so pure $Q$-learning doesn't directly apply. The fix is to learn a *deterministic* or *stochastic* actor jointly with the critic, with gradients flowing through the critic to shape the actor — the **deterministic policy gradient theorem** (Silver et al. 2014, *ICML*).</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a>**DDPG** (Lillicrap et al. 2015, *ICLR* 2016, arXiv:1509.02971). Deterministic policy $\mu_\theta(s)$ trained to maximise $Q_\phi(s, \mu_\theta(s))$; critic trained like DQN with target networks and replay. Powerful but notoriously brittle — sensitive to hyperparameters, slow to tune, prone to premature exploration collapse. Use it only if you specifically need deterministic policies.</span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a>**TD3** — Twin Delayed DDPG (Fujimoto, Hoof, Meger 2018, *ICML*, arXiv:1802.09477). Three fixes to DDPG:</span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>*Twin critics.* Learn two $Q$-nets and use $\min(Q_{\phi_1}, Q_{\phi_2})$ as the TD target. Suppresses DDPG's over-estimation, same spirit as Double DQN.</span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>*Delayed policy updates.* Update the actor every $d$ critic steps (typically $d = 2$). The critic stabilises before the actor chases it.</span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>*Target-policy smoothing.* Add small noise to the target action, then clip. Regularises the critic and prevents it from over-fitting to sharp peaks in $Q$.</span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a>TD3 is what DDPG should have been. Prefer it anywhere DDPG was the obvious choice.</span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a>**SAC** — Soft Actor-Critic (Haarnoja, Zhou, Abbeel, Levine 2018, *ICML*, arXiv:1801.01290; revised 2018 version, arXiv:1812.05905). Stochastic Gaussian policy, maximum-entropy objective:</span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a>J_{\text{SAC}}(\pi) = \mathbb{E}_{\tau \sim \pi}<span class="sc">\!</span>\left<span class="co">[</span><span class="ot">\sum_t r_t + \alpha \, \mathcal{H}[\pi(\cdot \mid s_t)]\right</span><span class="co">]</span>.</span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a>The entropy bonus $\alpha \, \mathcal{H}$ incentivises stochasticity — the policy only becomes deterministic where the return clearly demands it. In the Bellman backup, the usual $\max_{a'} Q$ is replaced by a soft-max $\mathbb{E}_{a' \sim \pi}<span class="co">[</span><span class="ot">Q(s', a') - \alpha \log \pi(a' \mid s')</span><span class="co">]</span>$. The temperature $\alpha$ can be tuned by a target-entropy constraint (the 2018 revision) — effectively self-tuning.</span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a>SAC is the modern default for off-policy continuous control. It's sample-efficient (orders of magnitude better than PPO on MuJoCo tasks), stable across seeds, and almost hyperparameter-free once you set target entropy from the action-dim rule-of-thumb $-|\mathcal{A}|$.</span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a><span class="fu">## Model-based RL, briefly</span></span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a>Everything above is **model-free**: the agent never predicts $p(s' \mid s, a)$. Model-based RL learns a world model and uses it for planning, synthetic rollouts, or value estimation.</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a>**Dyna-style** (Sutton 1990): interleave real-environment steps with "imagined" transitions sampled from the learned model, used for extra $Q$-learning updates. Boosts sample efficiency when the model is accurate.</span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a>**MuZero** (Schrittwieser et al. 2020, *Nature* 588:604; arXiv:1911.08265). Trains a latent dynamics model jointly with value and policy heads, uses MCTS at decision time — matching AlphaZero's performance on chess, shogi, and Go while also handling Atari. The core insight: the model doesn't need to predict pixel-level observations, only the *values and policies* downstream decisions will use. A clean separation of "what to predict" from "how to plan."</span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a>**Dreamer v3** (Hafner, Pasukonis, Ba, Lillicrap 2024, *Nature*, arXiv:2301.04104). Trains an RSSM (recurrent state-space model) world model and does pure imagination-based training. Reaches strong performance across a benchmark of 150 tasks with a single hyperparameter configuration — a rare example of a deep-RL method that just works out of the box.</span>
+<span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a>Model-based RL is a live research area. Model-free is still the default when environment steps are cheap; model-based wins when steps are expensive and you can tolerate model bias.</span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a><span class="fu">## Common training failures and how to diagnose them</span></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a>**$Q$-value explosion.** You see $Q$-values growing without bound (logs show $Q \to 10^5$ and climbing). Usually one of:</span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Reward scale too large (e.g., rewards of order $10^3$ with $\gamma = 0.99$ imply returns of order $10^5$ before they saturate — reward normalisation or clipping helps).</span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Target network not actually frozen (a bug — check gradients don't flow into $\theta^-$).</span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Gradient clipping not in place; a single bad batch blows up the net.</span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a>**Loss goes to NaN.** Usually a reward-scale or numerical issue. Common causes: a <span class="in">`log(0)`</span> from a policy that collapsed to deterministic; an exploding gradient that pushed weights into the regime where the next forward pass overflows; a learning rate too high. Check for <span class="in">`inf`</span> in rewards and observations first, add gradient clipping, lower learning rate to $3 \times 10^{-4}$ (Adam's safe default).</span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a>**Exploration collapse.** Return plateaus at a bad local policy; the agent stops exploring and never finds the good trajectory. Symptoms: entropy of the policy drops too fast; $\varepsilon$ decays to its floor before the agent has solved the task. Fix: slower $\varepsilon$ decay, higher entropy bonus (PPO/SAC), prioritised replay, intrinsic motivation (curiosity bonus), or simpler — a better-shaped reward.</span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a>**Return is stochastic between seeds.** The same algorithm on the same environment gives wildly different learning curves across seeds. This is normal in deep RL (Henderson et al. 2018 *AAAI*, arXiv:1709.06560 "Deep Reinforcement Learning That Matters" — the paper every deep-RL paper cites to justify reporting more seeds). **Run at least 5 seeds, report mean and 95% bootstrap CI** (Agarwal, Schwarzer, Castro, Courville, Bellemare 2021 *NeurIPS* "Deep Reinforcement Learning at the Edge of the Statistical Precipice", arXiv:2108.13264, gives the right statistical tooling). A single seed means nothing.</span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a>**Catastrophic forgetting in the replay buffer.** The buffer is dominated by stale, poor-quality trajectories from early training; the agent can't improve because its gradient updates average over bad data. Mitigation: use a smaller buffer (counterintuitively — forces the buffer to reflect recent-ish policy), prioritised replay, or reset the buffer when the policy improves dramatically.</span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a><span class="fu">## Practical defaults that generalise</span></span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Normalise observations.** Running mean/variance updated online. Even on bounded observations, this centres and scales to unit variance and helps optimisation.</span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Normalise returns, not raw rewards.** Reward scale affects the value function; return normalisation (via a running estimate of return std) keeps the value target in a reasonable range.</span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Layer norm, not batch norm.** Batch norm interacts badly with the small batches and non-stationary data distribution of RL. Layer norm is safe.</span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Adam at $3 \times 10^{-4}$.** The default that survived from Kingma &amp; Ba (2015) to Rainbow to SAC. Lower if you see instability; higher almost never helps.</span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Log $Q$-values, episode return, action distribution, policy entropy, gradient norms.** Each catches a different failure mode. The hour you spend setting up good logging saves days of debugging.</span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Benchmark against a strong baseline.** <span class="in">`stable-baselines3`</span> (PPO, SAC, DQN) and <span class="in">`cleanrl`</span> are both maintained; if your implementation can't match SB3's PPO on CartPole in 50k steps, you have a bug, not a research insight.</span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-202"><a href="#cb2-202" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats</span></span>
+<span id="cb2-203"><a href="#cb2-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-204"><a href="#cb2-204" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Deep RL has a well-documented reproducibility problem. A 2018 result, re-run on 2024 PyTorch with the same hyperparameters, often looks different — library version drift (gym vs gymnasium, torch 1.x vs 2.x), small numerical changes in environments, and random-seed sensitivity all compound. Cite the exact commit when publishing.</span>
+<span id="cb2-205"><a href="#cb2-205" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The algorithm you pick matters less than most tutorials imply. Reward design, observation preprocessing, and environment stationarity usually dominate the algorithm choice. If PPO doesn't train, try the environment first, the reward second, SAC third. The algorithm is the last thing to blame.</span>
+<span id="cb2-206"><a href="#cb2-206" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>"SOTA on Atari" is mostly solved; the frontier of deep RL has moved to fine-tuning foundation models (RLHF/RLAIF), robotics, and open-ended agentic tasks. Rainbow-style improvements on classic benchmarks are no longer the research frontier.</span>
+<span id="cb2-207"><a href="#cb2-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-208"><a href="#cb2-208" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb2-209"><a href="#cb2-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-210"><a href="#cb2-210" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Mnih, V., Kavukcuoglu, K., Silver, D. et al.** "Human-level control through deep reinforcement learning." *Nature* 518:529–533, 2015. The DQN paper.</span>
+<span id="cb2-211"><a href="#cb2-211" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**van Hasselt, H., Guez, A. &amp; Silver, D.** "Deep reinforcement learning with double Q-learning." *AAAI* 2016. arXiv:1509.06461.</span>
+<span id="cb2-212"><a href="#cb2-212" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Wang, Z., Schaul, T., Hessel, M., van Hasselt, H., Lanctot, M. &amp; de Freitas, N.** "Dueling network architectures for deep reinforcement learning." *ICML* 2016. arXiv:1511.06581.</span>
+<span id="cb2-213"><a href="#cb2-213" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Schaul, T., Quan, J., Antonoglou, I. &amp; Silver, D.** "Prioritized experience replay." *ICLR* 2016. arXiv:1511.05952.</span>
+<span id="cb2-214"><a href="#cb2-214" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Hessel, M., Modayil, J., van Hasselt, H. et al.** "Rainbow: Combining improvements in deep reinforcement learning." *AAAI* 2018. arXiv:1710.02298.</span>
+<span id="cb2-215"><a href="#cb2-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Lillicrap, T. P., Hunt, J. J., Pritzel, A. et al.** "Continuous control with deep reinforcement learning." *ICLR* 2016. arXiv:1509.02971. The DDPG paper.</span>
+<span id="cb2-216"><a href="#cb2-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fujimoto, S., van Hoof, H. &amp; Meger, D.** "Addressing function approximation error in actor-critic methods." *ICML* 2018. arXiv:1802.09477. The TD3 paper.</span>
+<span id="cb2-217"><a href="#cb2-217" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Haarnoja, T., Zhou, A., Abbeel, P. &amp; Levine, S.** "Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor." *ICML* 2018. arXiv:1801.01290.</span>
+<span id="cb2-218"><a href="#cb2-218" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Schrittwieser, J., Antonoglou, I., Hubert, T. et al.** "Mastering Atari, Go, chess and shogi by planning with a learned model." *Nature* 588:604–609, 2020. The MuZero paper. arXiv:1911.08265.</span>
+<span id="cb2-219"><a href="#cb2-219" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Hafner, D., Pasukonis, J., Ba, J. &amp; Lillicrap, T.** "Mastering diverse control tasks through world models." *Nature* 2024. arXiv:2301.04104. The Dreamer v3 paper.</span>
+<span id="cb2-220"><a href="#cb2-220" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D. &amp; Meger, D.** "Deep reinforcement learning that matters." *AAAI* 2018. arXiv:1709.06560.</span>
+<span id="cb2-221"><a href="#cb2-221" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A. &amp; Bellemare, M. G.** "Deep reinforcement learning at the edge of the statistical precipice." *NeurIPS* 2021. arXiv:2108.13264.</span>
+<span id="cb2-222"><a href="#cb2-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-223"><a href="#cb2-223" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb2-224"><a href="#cb2-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-225"><a href="#cb2-225" aria-hidden="true" tabindex="-1"></a>Return to <span class="co">[</span><span class="ot">course home</span><span class="co">](../index.qmd)</span> · or try <span class="co">[</span><span class="ot">Lab 1 · Q-learning on FrozenLake</span><span class="co">](../labs/01-qlearning-frozenlake.qmd)</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
