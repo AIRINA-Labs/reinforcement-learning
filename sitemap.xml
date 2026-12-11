@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://airina-labs.github.io/reinforcement-learning/labs/01-qlearning-frozenlake.html</loc>
-    <lastmod>2026-12-11T02:55:04.459Z</lastmod>
-  </url>
-  <url>
     <loc>https://airina-labs.github.io/reinforcement-learning/index.html</loc>
-    <lastmod>2026-12-11T02:55:04.459Z</lastmod>
-  </url>
-  <url>
-    <loc>https://airina-labs.github.io/reinforcement-learning/lectures/03-td-learning.html</loc>
-    <lastmod>2026-12-11T02:55:04.460Z</lastmod>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
   </url>
   <url>
     <loc>https://airina-labs.github.io/reinforcement-learning/lectures/01-the-rl-problem.html</loc>
-    <lastmod>2026-12-11T02:55:04.459Z</lastmod>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
   </url>
   <url>
     <loc>https://airina-labs.github.io/reinforcement-learning/lectures/04-policy-gradients.html</loc>
-    <lastmod>2026-12-11T02:55:04.460Z</lastmod>
-  </url>
-  <url>
-    <loc>https://airina-labs.github.io/reinforcement-learning/exercises.html</loc>
-    <lastmod>2026-12-11T02:55:04.459Z</lastmod>
-  </url>
-  <url>
-    <loc>https://airina-labs.github.io/reinforcement-learning/lectures/05-deep-rl-practice.html</loc>
-    <lastmod>2026-12-11T02:55:04.460Z</lastmod>
-  </url>
-  <url>
-    <loc>https://airina-labs.github.io/reinforcement-learning/lectures/02-dynamic-programming.html</loc>
-    <lastmod>2026-12-11T02:55:04.460Z</lastmod>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
   </url>
   <url>
     <loc>https://airina-labs.github.io/reinforcement-learning/about.html</loc>
-    <lastmod>2026-12-11T02:55:04.459Z</lastmod>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
+  </url>
+  <url>
+    <loc>https://airina-labs.github.io/reinforcement-learning/labs/01-qlearning-frozenlake.html</loc>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
   </url>
   <url>
     <loc>https://airina-labs.github.io/reinforcement-learning/resources.html</loc>
-    <lastmod>2026-12-11T02:55:04.460Z</lastmod>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
+  </url>
+  <url>
+    <loc>https://airina-labs.github.io/reinforcement-learning/exercises.html</loc>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
+  </url>
+  <url>
+    <loc>https://airina-labs.github.io/reinforcement-learning/lectures/05-deep-rl-practice.html</loc>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
+  </url>
+  <url>
+    <loc>https://airina-labs.github.io/reinforcement-learning/lectures/02-dynamic-programming.html</loc>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
+  </url>
+  <url>
+    <loc>https://airina-labs.github.io/reinforcement-learning/lectures/03-td-learning.html</loc>
+    <lastmod>2026-12-11T03:45:38.383Z</lastmod>
   </url>
 </urlset>
