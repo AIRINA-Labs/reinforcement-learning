@@ -80,358 +80,6 @@
     ]
   },
   {
-    "objectID": "lectures/01-the-rl-problem.html",
-    "href": "lectures/01-the-rl-problem.html",
-    "title": "1 · The RL problem",
-    "section": "",
-    "text": "An agent interacts with an environment in discrete time steps. At each step t:\n\nEnvironment is in state s_t \\in \\mathcal{S}.\nAgent chooses action a_t \\in \\mathcal{A} according to its policy \\pi(a \\mid s).\nEnvironment transitions to s_{t+1} and returns reward r_{t+1}.\n\nThis process is a Markov Decision Process (MDP) when transitions and rewards depend only on the current state and action — not on history: \nP(s_{t+1}, r_{t+1} \\mid s_t, a_t, s_{t-1}, a_{t-1}, \\ldots) = P(s_{t+1}, r_{t+1} \\mid s_t, a_t).\n\nThe agent’s job: find \\pi^* that maximises expected cumulative reward over time.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#the-setup",
-    "href": "lectures/01-the-rl-problem.html#the-setup",
-    "title": "1 · The RL problem",
-    "section": "",
-    "text": "An agent interacts with an environment in discrete time steps. At each step t:\n\nEnvironment is in state s_t \\in \\mathcal{S}.\nAgent chooses action a_t \\in \\mathcal{A} according to its policy \\pi(a \\mid s).\nEnvironment transitions to s_{t+1} and returns reward r_{t+1}.\n\nThis process is a Markov Decision Process (MDP) when transitions and rewards depend only on the current state and action — not on history: \nP(s_{t+1}, r_{t+1} \\mid s_t, a_t, s_{t-1}, a_{t-1}, \\ldots) = P(s_{t+1}, r_{t+1} \\mid s_t, a_t).\n\nThe agent’s job: find \\pi^* that maximises expected cumulative reward over time.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#the-return",
-    "href": "lectures/01-the-rl-problem.html#the-return",
-    "title": "1 · The RL problem",
-    "section": "The return",
-    "text": "The return\nThe return from time t is the (possibly discounted) sum of future rewards: \nG_t = \\sum_{k=0}^{\\infty} \\gamma^k r_{t+k+1},\n where \\gamma \\in [0, 1] is the discount factor. \\gamma = 1 for finite-horizon problems; \\gamma &lt; 1 for infinite-horizon (ensures the sum converges even with bounded rewards).\nWhy discount? Two reasons: mathematical (ensures convergence); modelling (future rewards are usually less valuable than immediate ones — think interest rates, mortality, the agent might not survive to collect).",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#value-functions",
-    "href": "lectures/01-the-rl-problem.html#value-functions",
-    "title": "1 · The RL problem",
-    "section": "Value functions",
-    "text": "Value functions\nTwo central objects, one per viewpoint:\n\nV^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid s_t = s]\n is the state-value: expected return starting from s, then following \\pi.\n\nQ^\\pi(s, a) = \\mathbb{E}_\\pi[G_t \\mid s_t = s, a_t = a]\n is the action-value: expected return taking action a in state s, then following \\pi.\nThe relation: V^\\pi(s) = \\sum_a \\pi(a \\mid s) Q^\\pi(s, a).",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#the-bellman-equation-teaser-for-lecture-2",
-    "href": "lectures/01-the-rl-problem.html#the-bellman-equation-teaser-for-lecture-2",
-    "title": "1 · The RL problem",
-    "section": "The Bellman equation (teaser for Lecture 2)",
-    "text": "The Bellman equation (teaser for Lecture 2)\nValues are self-referential. Writing out G_t = r_{t+1} + \\gamma G_{t+1}: \nQ^\\pi(s, a) = \\mathbb{E}\\!\\left[r_{t+1} + \\gamma \\sum_{a'} \\pi(a' \\mid s_{t+1}) Q^\\pi(s_{t+1}, a') \\right].\n\nThe Bellman optimality equation (for the optimal policy): \nQ^*(s, a) = \\mathbb{E}\\!\\left[r_{t+1} + \\gamma \\max_{a'} Q^*(s_{t+1}, a')\\right].\n\nBoth are fixed-point equations. Solving them is RL’s main job.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#three-categorical-choices",
-    "href": "lectures/01-the-rl-problem.html#three-categorical-choices",
-    "title": "1 · The RL problem",
-    "section": "Three categorical choices",
-    "text": "Three categorical choices\nModel-based vs model-free - Model-based: learn (or know) P(s', r \\mid s, a). Plan via it (value iteration, MPC). - Model-free: learn Q or \\pi directly from samples. Covered in Lectures 3–5.\nOn-policy vs off-policy - On-policy: learn about the policy you are currently executing (SARSA, REINFORCE, PPO). - Off-policy: learn about a target policy different from the behaviour policy (Q-learning, DQN).\nTabular vs function approximation - Tabular: one entry per (s, a). Only works when |\\mathcal{S}|, |\\mathcal{A}| are small. - Function approximation: Q_\\theta(s, a) parametrised, often neural. Scales to huge state spaces at the cost of stability guarantees.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#why-exploration-is-irreducible",
-    "href": "lectures/01-the-rl-problem.html#why-exploration-is-irreducible",
-    "title": "1 · The RL problem",
-    "section": "Why exploration is irreducible",
-    "text": "Why exploration is irreducible\nIf the agent only ever executes its current best estimate, it never learns about actions it has tried a few times and (by chance) found worse. The exploration–exploitation trade-off has no clean “solve”. Standard devices:\n\n\\varepsilon-greedy: pick a random action with probability \\varepsilon, else \\arg\\max_a Q(s, a).\nSoftmax / Boltzmann: pick action a with probability \\propto \\exp(Q(s, a) / \\tau).\nUpper Confidence Bound (UCB): pick \\arg\\max_a [Q(s, a) + c \\sqrt{\\log t / n_a}].\nIntrinsic motivation: shape rewards with curiosity signals (information gain, prediction error).\n\nNone of these solves the problem completely in the general case. Exploration is where most practical RL difficulty lives.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/01-the-rl-problem.html#next",
-    "href": "lectures/01-the-rl-problem.html#next",
-    "title": "1 · The RL problem",
-    "section": "Next",
-    "text": "Next\n→ Lecture 2 · Dynamic programming",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · The RL problem"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html",
-    "href": "lectures/04-policy-gradients.html",
-    "title": "4 · Policy gradients",
-    "section": "",
-    "text": "By the end of this page you’ll be able to:\n\nDerive the policy-gradient theorem from the log-derivative trick and explain why it works even though the trajectory distribution depends on \\theta.\nProve that any state-dependent baseline b(s) leaves the gradient unbiased, and understand why the value function V^\\pi(s) is a near-optimal choice.\nWrite down REINFORCE, actor-critic, A2C, and GAE, and see each as a different bias-variance point on the same estimator.\nExplain the KL trust region in TRPO, and why PPO’s clipped surrogate captures most of the benefit with first-order optimisation.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#what-youll-get-from-this-lecture",
-    "href": "lectures/04-policy-gradients.html#what-youll-get-from-this-lecture",
-    "title": "4 · Policy gradients",
-    "section": "",
-    "text": "By the end of this page you’ll be able to:\n\nDerive the policy-gradient theorem from the log-derivative trick and explain why it works even though the trajectory distribution depends on \\theta.\nProve that any state-dependent baseline b(s) leaves the gradient unbiased, and understand why the value function V^\\pi(s) is a near-optimal choice.\nWrite down REINFORCE, actor-critic, A2C, and GAE, and see each as a different bias-variance point on the same estimator.\nExplain the KL trust region in TRPO, and why PPO’s clipped surrogate captures most of the benefit with first-order optimisation.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#from-value-iteration-to-direct-policy-search",
-    "href": "lectures/04-policy-gradients.html#from-value-iteration-to-direct-policy-search",
-    "title": "4 · Policy gradients",
-    "section": "From value iteration to direct policy search",
-    "text": "From value iteration to direct policy search\nValue-based methods (Lecture 3) learn Q^* and extract a greedy policy. This works beautifully for discrete, small-ish action spaces, but it has three sharp limitations:\n\nContinuous actions force \\max_a Q(s,a) to be a sub-problem — tractable only for special Q-shapes.\nStochastic optimal policies (partially observed MDPs, matrix games) can’t be represented by a deterministic argmax.\nQ-learning is off-policy and unstable in the deep regime (the deadly triad — covered in Lecture 5).\n\nPolicy-gradient methods parametrise the policy directly \\pi_\\theta(a \\mid s) — a neural network, say, with a Gaussian or categorical head — and do gradient ascent on the expected return \nJ(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\sum_{t=0}^{T} \\gamma^t r_t\\right].\n\nThe miracle: even though the distribution over trajectories \\tau depends on \\theta (changing \\theta changes which transitions you see), the gradient \\nabla_\\theta J is still an expectation we can estimate from samples.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#the-policy-gradient-theorem",
-    "href": "lectures/04-policy-gradients.html#the-policy-gradient-theorem",
-    "title": "4 · Policy gradients",
-    "section": "The policy-gradient theorem",
-    "text": "The policy-gradient theorem\nLet p_\\theta(\\tau) denote the probability of trajectory \\tau = (s_0, a_0, s_1, a_1, \\ldots, s_T) under \\pi_\\theta: \np_\\theta(\\tau) = \\mu_0(s_0) \\prod_{t=0}^{T-1} \\pi_\\theta(a_t \\mid s_t) \\, p(s_{t+1} \\mid s_t, a_t).\n\nWrite the return as R(\\tau) = \\sum_t \\gamma^t r_t. Then J(\\theta) = \\int p_\\theta(\\tau) R(\\tau) \\, d\\tau and \n\\nabla_\\theta J(\\theta) = \\int \\nabla_\\theta p_\\theta(\\tau) \\, R(\\tau) \\, d\\tau.\n\nThe gradient of p_\\theta is intractable on its own, but the log-derivative trick \\nabla_\\theta p = p \\cdot \\nabla_\\theta \\log p converts it into an expectation: \n\\nabla_\\theta J(\\theta) = \\int p_\\theta(\\tau) \\, \\nabla_\\theta \\log p_\\theta(\\tau) \\, R(\\tau) \\, d\\tau = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\big[\\nabla_\\theta \\log p_\\theta(\\tau) \\, R(\\tau)\\big].\n\nNow the key observation: the transition kernel p(s_{t+1} \\mid s_t, a_t) and the initial distribution \\mu_0 don’t depend on \\theta. Taking \\log and \\nabla_\\theta of the trajectory factorisation, \n\\nabla_\\theta \\log p_\\theta(\\tau) = \\sum_{t=0}^{T-1} \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t).\n\nSo the model of the environment vanishes — the gradient only touches the policy: \n\\boxed{\\;\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\sum_{t=0}^{T-1} \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot R(\\tau)\\right].\\;}\n\nThis is the policy-gradient theorem (Williams 1992; Sutton, McAllester, Singh, Mansour 1999). It’s model-free — we never estimate p(s' \\mid s, a) — and it generalises to discounted, average-reward, and partially-observed settings with mild modifications.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#baselines-and-variance-reduction",
-    "href": "lectures/04-policy-gradients.html#baselines-and-variance-reduction",
-    "title": "4 · Policy gradients",
-    "section": "Baselines and variance reduction",
-    "text": "Baselines and variance reduction\nThe estimator above is unbiased but has brutal variance: at step t, we weight \\nabla \\log \\pi(a_t \\mid s_t) by the full trajectory return R(\\tau), which depends on actions taken at every other step and all the environment’s randomness.\nReward-to-go. Actions at step t can’t affect rewards before t. Formally, \n\\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot \\sum_{t' &lt; t} r_{t'}\\right] = 0,\n which lets us drop past rewards from the weight without changing the mean. Define the reward-to-go G_t = \\sum_{t' \\ge t} \\gamma^{t'-t} r_{t'} and the gradient becomes \n\\nabla_\\theta J(\\theta) = \\mathbb{E}\\!\\left[\\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot G_t\\right].\n\nBaselines. Any function b(s) of the state alone — not of the action — can be subtracted without biasing the gradient: \n\\mathbb{E}_{a \\sim \\pi_\\theta(\\cdot \\mid s)}\\!\\big[\\nabla_\\theta \\log \\pi_\\theta(a \\mid s) \\cdot b(s)\\big] = b(s) \\cdot \\nabla_\\theta \\underbrace{\\int \\pi_\\theta(a \\mid s) \\, da}_{= 1} = 0.\n\nTaking the outer expectation over s gives the baseline-invariance result. So \n\\nabla_\\theta J(\\theta) = \\mathbb{E}\\!\\left[\\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot \\big(G_t - b(s_t)\\big)\\right]\n is unbiased for any choice of b — but the variance of the sample estimator depends strongly on b. The variance-minimising baseline is close to V^\\pi(s) (exactly so under mild assumptions; see Greensmith, Bartlett, Baxter 2004).\nUsing b(s) = V^\\pi(s) turns the weight into the advantage \nA^\\pi(s, a) = Q^\\pi(s, a) - V^\\pi(s),\n which measures how much better action a is than the average action under \\pi at state s.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#reinforce",
-    "href": "lectures/04-policy-gradients.html#reinforce",
-    "title": "4 · Policy gradients",
-    "section": "REINFORCE",
-    "text": "REINFORCE\nThe simplest policy-gradient algorithm, almost a direct transcription of the theorem (Williams 1992):\nInitialise θ.\nLoop:\n    Collect an episode τ = (s_0, a_0, r_0, …, s_T) by running π_θ.\n    For t = 0, …, T-1:\n        G_t = Σ_{t' ≥ t} γ^{t'-t} r_{t'}\n    g = Σ_t ∇_θ log π_θ(a_t | s_t) · G_t\n    θ ← θ + α · g\nWith a learned baseline \\hat V_\\phi, replace G_t with G_t - \\hat V_\\phi(s_t) and fit \\hat V_\\phi by regression on the observed returns in parallel. REINFORCE works on toy problems (CartPole, inverted pendulum) but is sample-inefficient on anything harder — it needs full episodes before any update, and the return estimator averages over too much randomness.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#actor-critic",
-    "href": "lectures/04-policy-gradients.html#actor-critic",
-    "title": "4 · Policy gradients",
-    "section": "Actor-critic",
-    "text": "Actor-critic\nInstead of using the Monte Carlo return G_t, use a learned critic V_\\phi(s) and a bootstrapped TD(0) advantage estimate: \n\\hat A_t = r_t + \\gamma V_\\phi(s_{t+1}) - V_\\phi(s_t).\n\nThis is the TD error of the critic, which also serves as the advantage estimate for the actor. Two networks, two losses:\n\nActor maximises \\sum_t \\log \\pi_\\theta(a_t \\mid s_t) \\cdot \\text{stop\\_grad}(\\hat A_t).\nCritic minimises \\sum_t \\big(V_\\phi(s_t) - (r_t + \\gamma V_\\phi(s_{t+1}))\\big)^2 — a half-MSE on the TD target.\n\nA2C (Advantage Actor-Critic) runs this synchronously over a batch of parallel environments. A3C (Mnih et al. 2016, ICML, arXiv:1602.01783) ran it asynchronously across CPU workers; A2C came after, with a cleaner implementation that matched A3C’s performance.\nTradeoff: using TD(0) lowers variance (we don’t see the whole future randomness) but introduces bias when the critic is wrong. Monte Carlo is unbiased but high-variance. GAE interpolates between the two.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#generalised-advantage-estimation",
-    "href": "lectures/04-policy-gradients.html#generalised-advantage-estimation",
-    "title": "4 · Policy gradients",
-    "section": "Generalised Advantage Estimation",
-    "text": "Generalised Advantage Estimation\nSchulman, Moritz, Levine, Jordan, Abbeel (2015, ICLR; arXiv:1506.02438) defined a family of advantage estimators parametrised by \\lambda \\in [0, 1]: \n\\hat A_t^{\\text{GAE}(\\gamma,\\lambda)} = \\sum_{k=0}^{\\infty} (\\gamma \\lambda)^k \\, \\delta_{t+k}, \\qquad \\delta_t = r_t + \\gamma V_\\phi(s_{t+1}) - V_\\phi(s_t).\n\n\n\\lambda = 0: \\hat A_t = \\delta_t, the TD(0) advantage — low variance, high bias.\n\\lambda = 1: \\hat A_t = G_t - V_\\phi(s_t), the Monte Carlo advantage — unbiased, high variance.\n\\lambda \\in (0, 1) (typical: 0.9–0.97): a weighted sum of k-step returns, trading bias for variance.\n\nGAE is the near-universal advantage estimator in modern on-policy deep RL. It plugs into A2C, TRPO, and PPO identically.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#trust-region-policy-optimization-trpo",
-    "href": "lectures/04-policy-gradients.html#trust-region-policy-optimization-trpo",
-    "title": "4 · Policy gradients",
-    "section": "Trust-region policy optimization (TRPO)",
-    "text": "Trust-region policy optimization (TRPO)\nThe problem with vanilla policy gradient: how large a step in \\theta is safe? Too small and training is slow; too large and the new policy is so different from the sampled trajectories that the gradient estimate becomes meaningless.\nSchulman, Levine, Moritz, Jordan, Abbeel (2015, ICML; arXiv:1502.05477) framed this as a constrained optimisation over the policy distribution rather than the parameters: \n\\begin{aligned}\n\\max_\\theta \\quad & \\mathbb{E}_{s \\sim \\rho_{\\theta_{\\text{old}}}, \\, a \\sim \\pi_{\\theta_{\\text{old}}}}\\!\\left[\\frac{\\pi_\\theta(a \\mid s)}{\\pi_{\\theta_{\\text{old}}}(a \\mid s)} \\cdot \\hat A^{\\pi_{\\theta_{\\text{old}}}}(s, a)\\right] \\\\\n\\text{subject to} \\quad & \\mathbb{E}_s\\!\\left[\\mathrm{KL}\\big(\\pi_{\\theta_{\\text{old}}}(\\cdot \\mid s) \\,\\|\\, \\pi_\\theta(\\cdot \\mid s)\\big)\\right] \\le \\delta.\n\\end{aligned}\n\nThe KL ball guarantees that the surrogate objective (with importance ratio) is a trustworthy approximation to J(\\theta) - J(\\theta_{\\text{old}}) within the ball. TRPO solves this with a linear approximation of the objective, a quadratic approximation of the KL (via the Fisher information matrix), and a conjugate-gradient inner solve.\nTRPO works — it was the first policy-gradient method to reliably train high-dimensional continuous-control policies — but the second-order machinery (Fisher-vector products, line search on the KL) is a pain to implement correctly, and doesn’t play well with recurrent policies or GPU parallelism.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#proximal-policy-optimization-ppo",
-    "href": "lectures/04-policy-gradients.html#proximal-policy-optimization-ppo",
-    "title": "4 · Policy gradients",
-    "section": "Proximal policy optimization (PPO)",
-    "text": "Proximal policy optimization (PPO)\nSchulman, Wolski, Dhariwal, Radford, Klimov (2017; arXiv:1707.06347) asked: can we get TRPO’s trust-region behaviour with first-order optimisation?\nDefine the importance ratio r_t(\\theta) = \\pi_\\theta(a_t \\mid s_t) / \\pi_{\\theta_{\\text{old}}}(a_t \\mid s_t). PPO’s clipped surrogate is \nL^{\\text{CLIP}}(\\theta) = \\mathbb{E}_t\\!\\left[\\min\\!\\Big(r_t(\\theta) \\, \\hat A_t, \\; \\text{clip}\\big(r_t(\\theta), 1-\\varepsilon, 1+\\varepsilon\\big) \\, \\hat A_t\\Big)\\right].\n\nWhy the clip works. Consider a single (s_t, a_t) pair with advantage \\hat A_t:\n\nIf \\hat A_t &gt; 0 (action was better than average): we want to increase \\pi_\\theta(a_t \\mid s_t). The unclipped term r_t(\\theta) \\hat A_t rewards pushing r_t above 1, but the clipped term is capped at (1+\\varepsilon) \\hat A_t. The \\min picks whichever is smaller — so once r_t &gt; 1+\\varepsilon, the gradient flat-lines. No incentive to push the new policy further than \\varepsilon beyond the old.\nIf \\hat A_t &lt; 0 (action was worse than average): we want to decrease \\pi_\\theta(a_t \\mid s_t). Symmetric argument: the \\min clamps the surrogate at (1-\\varepsilon) \\hat A_t once r_t &lt; 1-\\varepsilon. No incentive to push past -\\varepsilon.\n\nThe clip is a pessimistic bound on the gradient — it only allows updates that would move the policy in a controlled direction. Empirically this gives most of TRPO’s stability without any of the second-order machinery. Typical \\varepsilon = 0.1 or 0.2.\nPPO is also usually trained with:\n\nMultiple epochs per batch (3–10) — reuse the collected data more than once. The clipping is what makes this safe.\nEntropy bonus \\beta \\cdot \\mathcal{H}[\\pi_\\theta(\\cdot \\mid s)] added to the objective to encourage exploration.\nValue-function loss (V_\\phi(s_t) - \\hat V_t^{\\text{target}})^2 trained jointly with the policy.\nGAE for \\hat A_t.\n\nPPO became the default on-policy algorithm because it scales to AlphaStar (Vinyals et al. 2019 Nature), OpenAI Five (OpenAI et al. 2019, arXiv:1912.06680), and the RLHF stages of InstructGPT, GPT-4, and Claude.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#a-minimal-ppo-loop-in-code",
-    "href": "lectures/04-policy-gradients.html#a-minimal-ppo-loop-in-code",
-    "title": "4 · Policy gradients",
-    "section": "A minimal PPO loop in code",
-    "text": "A minimal PPO loop in code\nThe core update, using PyTorch and gymnasium. This isn’t a production implementation — for that use stable-baselines3 or cleanrl — but it shows the clip clearly.\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ndef ppo_update(policy, value, optimiser, states, actions, log_probs_old,\n               advantages, returns, clip_eps=0.2, n_epochs=4, batch_size=64):\n    advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)\n    n = states.shape[0]\n    for _ in range(n_epochs):\n        idx = torch.randperm(n)\n        for start in range(0, n, batch_size):\n            b = idx[start:start + batch_size]\n            dist = policy(states[b])            # a torch.distributions object\n            log_probs_new = dist.log_prob(actions[b])\n            ratio = (log_probs_new - log_probs_old[b]).exp()\n\n            unclipped = ratio * advantages[b]\n            clipped = torch.clamp(ratio, 1 - clip_eps, 1 + clip_eps) * advantages[b]\n            policy_loss = -torch.min(unclipped, clipped).mean()\n\n            value_loss = F.mse_loss(value(states[b]).squeeze(-1), returns[b])\n            entropy = dist.entropy().mean()\n\n            loss = policy_loss + 0.5 * value_loss - 0.01 * entropy\n\n            optimiser.zero_grad()\n            loss.backward()\n            torch.nn.utils.clip_grad_norm_(\n                list(policy.parameters()) + list(value.parameters()), max_norm=0.5)\n            optimiser.step()\nAdvantages are normalised per batch (common practice, slightly biased but reduces variance substantially). The gradient is clipped to a global norm of 0.5 — standard. The value-loss coefficient 0.5 and entropy coefficient 0.01 are the PPO paper defaults.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#honest-caveats",
-    "href": "lectures/04-policy-gradients.html#honest-caveats",
-    "title": "4 · Policy gradients",
-    "section": "Honest caveats",
-    "text": "Honest caveats\n\nPPO is not TRPO. The clip is a heuristic; it doesn’t literally constrain the KL. Pathological cases exist where PPO takes large KL steps despite the clip (Engstrom et al. 2020, arXiv:2005.12729 “Implementation Matters”). In practice this rarely bites, but it’s worth knowing the claim is empirical, not theoretical.\nThe 37 implementation details. Ilyas, Engstrom, Santurkar et al. (2020) and the companion blog post “The 37 Implementation Details of Proximal Policy Optimization” (ICLR 2022 blog track) documented how much of PPO’s performance comes from code-level tricks — observation normalisation, reward scaling, orthogonal initialisation, value-clipping, learning-rate annealing — not the clipped surrogate. If you re-implement PPO and it doesn’t train, 90% of the time the bug is in these details.\nOn-policy sample inefficiency. PPO needs fresh data after every K-epoch update. Compared to off-policy methods like SAC (next lecture) it uses 5–100\\times more environment interactions. Prefer PPO when environment steps are cheap (simulators, games); prefer off-policy when they’re expensive (physical robots, expensive simulators).\nGAE’s \\lambda is a real hyperparameter. \\lambda = 0.95 is a reasonable default, but on long-horizon sparse-reward problems lower \\lambda gives too much bias and higher \\lambda too much variance. Sweep it.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#references",
-    "href": "lectures/04-policy-gradients.html#references",
-    "title": "4 · Policy gradients",
-    "section": "References",
-    "text": "References\n\nWilliams, Ronald J. “Simple statistical gradient-following algorithms for connectionist reinforcement learning.” Machine Learning 8:229–256, 1992. The REINFORCE paper.\nSutton, R. S., McAllester, D., Singh, S. & Mansour, Y. “Policy gradient methods for reinforcement learning with function approximation.” NeurIPS 1999. The rigorous policy-gradient theorem for function approximation.\nSutton, Richard S. & Andrew G. Barto. Reinforcement Learning: An Introduction (2nd ed.). MIT Press, 2018. Chapter 13 covers everything in this lecture; free PDF at http://incompleteideas.net/book/RLbook2020.pdf.\nMnih, V., Badia, A. P., Mirza, M. et al. “Asynchronous methods for deep reinforcement learning.” ICML 2016. arXiv:1602.01783. The A3C paper.\nSchulman, J., Moritz, P., Levine, S., Jordan, M. & Abbeel, P. “High-dimensional continuous control using generalized advantage estimation.” ICLR 2016. arXiv:1506.02438.\nSchulman, J., Levine, S., Moritz, P., Jordan, M. & Abbeel, P. “Trust region policy optimization.” ICML 2015. arXiv:1502.05477.\nSchulman, J., Wolski, F., Dhariwal, P., Radford, A. & Klimov, O. “Proximal policy optimization algorithms.” 2017. arXiv:1707.06347.\nGreensmith, E., Bartlett, P. L. & Baxter, J. “Variance reduction techniques for gradient estimates in reinforcement learning.” JMLR 5:1471–1530, 2004. The rigorous treatment of baselines.\nEngstrom, L., Ilyas, A., Santurkar, S. et al. “Implementation matters in deep RL: A case study on PPO and TRPO.” ICLR 2020. arXiv:2005.12729.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "lectures/04-policy-gradients.html#next",
-    "href": "lectures/04-policy-gradients.html#next",
-    "title": "4 · Policy gradients",
-    "section": "Next",
-    "text": "Next\n→ Lecture 5 · Deep RL in practice — DQN, Rainbow, DDPG, SAC, model-based RL, and the training failures you’ll actually hit.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Policy gradients"
-    ]
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About this course",
-    "section": "",
-    "text": "A graduate / professional course on Reinforcement Learning, delivered open-access by AIRINA Labs.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#scope-and-audience",
-    "href": "about.html#scope-and-audience",
-    "title": "About this course",
-    "section": "",
-    "text": "A graduate / professional course on Reinforcement Learning, delivered open-access by AIRINA Labs.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#prerequisites",
-    "href": "about.html#prerequisites",
-    "title": "About this course",
-    "section": "Prerequisites",
-    "text": "Prerequisites\n\n\n\nTopic\nLevel needed\n\n\n\n\nProbability\nConditional expectation, Markov chains\n\n\nLinear algebra\nMatrices, systems Ax=b, eigenvalues\n\n\nML\nSee our ML course\n\n\nDeep learning\nRequired for Lectures 4–5 — see DL course\n\n\nPython\nNumPy fluent; PyTorch helpful for deep RL",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#software",
-    "href": "about.html#software",
-    "title": "About this course",
-    "section": "Software",
-    "text": "Software\npip install numpy matplotlib gymnasium stable-baselines3 torch\nTabular labs (first 3 lectures) run on CPU in seconds. Deep RL labs benefit from a GPU for anything beyond CartPole.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#why-gymnasium",
-    "href": "about.html#why-gymnasium",
-    "title": "About this course",
-    "section": "Why Gymnasium",
-    "text": "Why Gymnasium\nGymnasium is the modern maintained fork of OpenAI Gym. Standard API (env.reset(), env.step(action) -&gt; obs, reward, terminated, truncated, info), rich set of built-in environments, and compatibility with Stable-Baselines3 and the broader RL ecosystem.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#licence",
-    "href": "about.html#licence",
-    "title": "About this course",
-    "section": "Licence",
-    "text": "Licence\n\nContent: CC BY 4.0\nCode: MIT",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#citation",
-    "href": "about.html#citation",
-    "title": "About this course",
-    "section": "Citation",
-    "text": "Citation\n@misc{airina2026rl,\n  title        = {Reinforcement Learning},\n  author       = {{AIRINA Labs}},\n  year         = {2026},\n  howpublished = {\\url{https://airina-labs.github.io/reinforcement-learning/}}\n}",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#related",
-    "href": "about.html#related",
-    "title": "About this course",
-    "section": "Related",
-    "text": "Related\n\nSister sites: DL · ML · NLP · MLOps · TDA · Linear Algebra with Julia · Numerical Analysis with Python\nRL PDF notes (FR + EN)",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
     "objectID": "labs/01-qlearning-frozenlake.html",
     "href": "labs/01-qlearning-frozenlake.html",
     "title": "Lab 1 · Q-learning on FrozenLake",
@@ -628,172 +276,6 @@
     ]
   },
   {
-    "objectID": "exercises.html",
-    "href": "exercises.html",
-    "title": "Exercises",
-    "section": "",
-    "text": "The exercises are graded easy / medium / hard and tagged by lecture. Solutions sit behind an expandable Show solution fold — try to write yours down first. Items marked open have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.",
-    "crumbs": [
-      "Overview",
-      "Exercises"
-    ]
-  },
-  {
-    "objectID": "exercises.html#the-bank",
-    "href": "exercises.html#the-bank",
-    "title": "Exercises",
-    "section": "The bank",
-    "text": "The bank\n\nExercise 01 · Lecture 1 — The RL problem · easy · definition\nDefine a Markov decision process (MDP) formally as a 5-tuple. State the goal of reinforcement learning in terms of these objects.\n\n\nShow solution\n\nAn MDP is a tuple (\\mathcal{S}, \\mathcal{A}, P, R, \\gamma): - \\mathcal{S} — state space. - \\mathcal{A} — action space. - P : \\mathcal{S} \\times \\mathcal{A} \\to \\Delta(\\mathcal{S}) — transition kernel; P(s'|s, a) is the probability of landing in s' after taking a in s. - R : \\mathcal{S} \\times \\mathcal{A} \\to \\mathbb{R} (or \\mathcal{S} \\times \\mathcal{A} \\times \\mathcal{S}) — reward function. - \\gamma \\in [0, 1) — discount factor.\nGoal of RL. Find a policy \\pi : \\mathcal{S} \\to \\Delta(\\mathcal{A}) that maximises the expected discounted return \nJ(\\pi) = \\mathbb{E}_\\pi\\!\\left[\\sum_{t=0}^{\\infty} \\gamma^t R(S_t, A_t)\\right].\n RL distinguishes itself from DP by assuming P and R are unknown — the agent must sample transitions to learn.\n\n\n\nExercise 02 · Lecture 1 — The RL problem · medium · reasoning\nWhy do we use a discount factor \\gamma &lt; 1? Give three distinct reasons.\n\n\nShow solution\n\n\nFinite expected return. For an infinite-horizon problem with bounded reward |R| \\le R_{\\max}, the discounted return \\sum_t \\gamma^t R_t is bounded by R_{\\max}/(1-\\gamma), making the objective well-defined. Without discounting, the sum can diverge.\nMathematical convergence. The Bellman operator is a \\gamma-contraction in sup norm (Exercise 5). This is what guarantees value iteration converges and policy iteration terminates in polynomial time. Setting \\gamma = 1 breaks the contraction property; one needs special conditions (proper policies in SSP problems) instead.\nModel of preferences. \\gamma &lt; 1 encodes the preference for sooner rewards over later ones — appropriate when future outcomes are uncertain (agent might die; environment might change). Even in games with no “death,” \\gamma = 0.99 prioritises short-term gains without ignoring long-term ones.\n\nA secondary, more technical point: \\gamma also controls the effective horizon 1/(1-\\gamma). Setting \\gamma = 0.99 means the agent effectively plans \\sim 100 steps ahead; \\gamma = 0.9 gives horizon \\sim 10.\n\n\n\nExercise 03 · Lecture 2 — Dynamic programming · medium · formula\nWrite the Bellman optimality equations for V^* and Q^*. Then state the relationship between them.\n\n\nShow solution\n\nBellman optimality for V^*: \nV^*(s) = \\max_a \\left[ R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) V^*(s') \\right].\n\nBellman optimality for Q^*: \nQ^*(s, a) = R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) \\max_{a'} Q^*(s', a').\n\nRelationship. V^*(s) = \\max_a Q^*(s, a), and conversely Q^*(s, a) = R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) V^*(s').\nWhy Q? The optimal policy from V^* requires knowing the model to compute \\arg\\max_a [R + \\gamma \\sum P V^*]. The optimal policy from Q^* is just \\pi^*(s) = \\arg\\max_a Q^*(s, a) — no model needed. This is why model-free RL learns Q, not V.\n\n\n\nExercise 04 · Lecture 2 — Dynamic programming · medium · algorithm\nCompare policy iteration and value iteration on three axes: per-iteration cost, number of iterations to converge, and prerequisites.\n\n\nShow solution\n\n\n\n\n\n\n\n\n\n\nPolicy iteration\nValue iteration\n\n\n\n\nPer-iteration cost\nPolicy evaluation (O(|\\mathcal{S}|^3) by linear solve or O(k \\cdot |\\mathcal{S}|^2 \\cdot |\\mathcal{A}|) by iterative evaluation) + policy improvement (O(|\\mathcal{S}| \\cdot |\\mathcal{A}|))\nOne Bellman backup O(|\\mathcal{S}|^2 \\cdot |\\mathcal{A}|) per iteration\n\n\nIterations to converge\nPolynomial in |\\mathcal{S}|, |\\mathcal{A}|, independent of \\gamma — typically O(10) iterations on a tabular problem\nO(\\log((\\text{init err})/\\epsilon) / (1-\\gamma)) iterations for \\epsilon-optimality — scales badly as \\gamma \\to 1\n\n\nPrerequisites\nFull model (P, R); linear solver for policy evaluation step\nFull model; just iteration, no linear solve\n\n\n\nWhen to use which. Policy iteration is preferred on small state spaces where you can afford the linear solve — converges in few iterations. Value iteration scales better in memory (no need to store |\\mathcal{S}| \\times |\\mathcal{S}| matrix) and parallelises trivially; standard for large tabular problems. Modified policy iteration (truncated evaluation) is a practical middle ground.\n\n\n\nExercise 05 · Lecture 2 — Dynamic programming · hard · proof\nProve the Bellman optimality operator T is a \\gamma-contraction in the sup-norm \\|\\cdot\\|_\\infty.\n\n\nShow solution\n\nDefine (TV)(s) = \\max_a [R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) V(s')].\nFor any two value functions V, V': \n\\begin{aligned}\n|(TV)(s) - (TV')(s)|\n&= \\left| \\max_a [R(s,a) + \\gamma \\sum_{s'} P(s'|s,a) V(s')] - \\max_a [R(s,a) + \\gamma \\sum_{s'} P(s'|s,a) V'(s')] \\right| \\\\\n&\\le \\max_a \\gamma \\left| \\sum_{s'} P(s'|s,a) (V(s') - V'(s')) \\right| \\\\\n&\\le \\max_a \\gamma \\sum_{s'} P(s'|s,a) |V(s') - V'(s')| \\\\\n&\\le \\gamma \\max_{s'} |V(s') - V'(s')| \\;=\\; \\gamma \\|V - V'\\|_\\infty.\n\\end{aligned}\n\nThe first inequality uses |\\max_a f(a) - \\max_a g(a)| \\le \\max_a |f(a) - g(a)|. The second uses the triangle inequality for the probability-weighted sum. The third uses \\sum_{s'} P(s'|s,a) = 1 to bound the probability-weighted sup by the sup.\nTaking the sup over s: \\|TV - TV'\\|_\\infty \\le \\gamma \\|V - V'\\|_\\infty. \\quad\\blacksquare\nConsequence (Banach fixed-point). T has a unique fixed point V^*, and value iteration V_{k+1} = TV_k converges geometrically: \\|V_k - V^*\\|_\\infty \\le \\gamma^k \\|V_0 - V^*\\|_\\infty.\n\n\n\nExercise 06 · Lecture 3 — TD learning · medium · comparison\nExplain the difference between SARSA and Q-learning. Give one example of an environment where they produce different policies and explain why.\n\n\nShow solution\n\nSARSA update (on-policy): \nQ(s, a) \\leftarrow Q(s, a) + \\alpha [r + \\gamma Q(s', a') - Q(s, a)],\n where a' is the action actually taken in s' under the current (behaviour) policy.\nQ-learning update (off-policy): \nQ(s, a) \\leftarrow Q(s, a) + \\alpha [r + \\gamma \\max_{a'} Q(s', a') - Q(s, a)],\n the target uses the greedy action in s', regardless of what the agent will actually take.\nOn-policy vs off-policy. SARSA learns the value of the policy the agent is following (including its exploration noise). Q-learning learns the value of the optimal policy, assuming the agent will eventually be greedy.\nExample: cliff-walking. A gridworld with a cliff along the edge; big negative reward for falling in, small negative step reward, goal at the end. With \\varepsilon-greedy exploration:\n\nQ-learning converges to the optimal policy — walk right next to the cliff for the shortest path. But during learning, the \\varepsilon-exploration occasionally falls in, so training return is lower than SARSA’s.\nSARSA learns a safer policy — stay farther from the cliff — because it accounts for the exploration noise still being present at execution. Training return is higher.\n\nWhen \\varepsilon \\to 0 at the end, Q-learning’s learned policy is the winner. If you must execute with exploration forever (noisy policy), SARSA’s is.\n\n\n\nExercise 07 · Lecture 3 — TD learning · easy · calculation\nGiven a sample transition (s, a, r, s'), write the TD(0) update for V(s) and the Q-learning update for Q(s, a). Name the quantity in brackets.\n\n\nShow solution\n\nTD(0) on V: \nV(s) \\leftarrow V(s) + \\alpha \\underbrace{[r + \\gamma V(s') - V(s)]}_{\\text{TD error } \\delta}.\n\nQ-learning on Q: \nQ(s, a) \\leftarrow Q(s, a) + \\alpha \\underbrace{[r + \\gamma \\max_{a'} Q(s', a') - Q(s, a)]}_{\\text{TD error } \\delta}.\n\nThe bracketed quantity \\delta is the temporal-difference error: the difference between a one-step bootstrapped estimate of the value (r + \\gamma-discounted next-state value) and the current estimate. \\mathbb{E}[\\delta] \\to 0 at the fixed point of the corresponding Bellman equation. Positive \\delta means the current estimate underestimates; negative means it overestimates.\n\n\n\nExercise 08 · Lecture 4 — Policy gradients · medium · derivation\nDerive the policy gradient theorem using the log-derivative trick. Start from J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}[R(\\tau)].\n\n\nShow solution\n\nWrite J(\\theta) = \\sum_\\tau p_\\theta(\\tau) R(\\tau) where p_\\theta(\\tau) = \\mu(s_0) \\prod_t \\pi_\\theta(a_t|s_t) P(s_{t+1}|s_t, a_t).\n\n\\nabla_\\theta J(\\theta) = \\sum_\\tau \\nabla_\\theta p_\\theta(\\tau) \\cdot R(\\tau) = \\sum_\\tau p_\\theta(\\tau) \\frac{\\nabla_\\theta p_\\theta(\\tau)}{p_\\theta(\\tau)} R(\\tau) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta} \\left[ \\nabla_\\theta \\log p_\\theta(\\tau) \\cdot R(\\tau) \\right].\n\nNow \\log p_\\theta(\\tau) = \\log \\mu(s_0) + \\sum_t \\log \\pi_\\theta(a_t|s_t) + \\sum_t \\log P(s_{t+1}|s_t, a_t). The initial distribution and transition kernel don’t depend on \\theta, so \n\\nabla_\\theta \\log p_\\theta(\\tau) = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t | s_t).\n\nCombining: \n\\boxed{\\; \\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta} \\left[ \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t | s_t) \\cdot R(\\tau) \\right]. \\;}\n\nREINFORCE. This expectation is estimated by Monte-Carlo sampling trajectories. The “log-derivative trick” is the key move: it turns an un-differentiable sampling procedure (you can’t differentiate through \\tau \\sim \\pi_\\theta) into a differentiable expectation.\n\n\n\nExercise 09 · Lecture 4 — Policy gradients · medium · variance\nWhy do we subtract a baseline b(s) from the return in REINFORCE? Show formally that a state-dependent baseline b(s) does not bias the gradient.\n\n\nShow solution\n\nThe modified estimator is \n\\hat{g} = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t|s_t) \\cdot (R_t - b(s_t)).\n\nNo bias. Compute \\mathbb{E}[\\nabla_\\theta \\log \\pi_\\theta(a_t|s_t) \\cdot b(s_t)]. Condition on s_t: \n\\mathbb{E}_{a_t \\sim \\pi_\\theta(\\cdot|s_t)}\\! [\\nabla_\\theta \\log \\pi_\\theta(a_t|s_t) \\cdot b(s_t) \\mid s_t] = b(s_t) \\cdot \\mathbb{E}_{a_t}[\\nabla_\\theta \\log \\pi_\\theta(a_t|s_t)].\n\nThe inner expectation vanishes: \n\\mathbb{E}_{a_t \\sim \\pi_\\theta}[\\nabla_\\theta \\log \\pi_\\theta(a_t | s_t)] = \\sum_a \\pi_\\theta(a|s_t) \\frac{\\nabla_\\theta \\pi_\\theta(a|s_t)}{\\pi_\\theta(a|s_t)} = \\sum_a \\nabla_\\theta \\pi_\\theta(a|s_t) = \\nabla_\\theta \\sum_a \\pi_\\theta(a|s_t) = \\nabla_\\theta 1 = 0.\n\nSo subtracting b(s) doesn’t change the mean. \\quad\\blacksquare\nWhy it reduces variance. The optimal b^*(s) = V^\\pi(s) makes the advantage A(s, a) = Q^\\pi(s, a) - V^\\pi(s) have zero mean conditional on s, which in practice cuts the estimator’s variance by orders of magnitude. Actor-critic = policy gradient + learned value function as baseline.\n\n\n\nExercise 10 · Lecture 5 — Deep RL practice · medium · architecture\nDQN uses three key design choices beyond vanilla Q-learning with a neural net: experience replay, target network, and double Q-learning. Explain what each solves.\n\n\nShow solution\n\n\nExperience replay. Store past transitions in a buffer and sample mini-batches for training. Solves two problems: (a) correlated samples: consecutive transitions are not iid, so direct training violates SGD assumptions; buffer shuffling decorrelates. (b) sample efficiency: each transition is used multiple times across updates rather than discarded after one use.\nTarget network. Maintain a slowly-updated copy Q_{\\theta^-} of the Q-network used in the TD target r + \\gamma \\max_{a'} Q_{\\theta^-}(s', a'). Solves moving-target instability: without it, both the current estimate and the target depend on the same \\theta, so a gradient step shifts the target you were trying to hit, destabilising training. Target updates every N steps (DQN uses N = 10^4).\nDouble Q-learning (van Hasselt et al. 2015). Decouple action selection from action evaluation: use the online network to select the greedy action, use the target network to evaluate it. Target becomes r + \\gamma Q_{\\theta^-}(s', \\arg\\max_{a'} Q_\\theta(s', a')). Solves maximisation bias: \\max_a Q(s, a) overestimates \\max_a \\mathbb{E}[Q] when Q has noisy estimates — the max of a noisy signal is positively biased. Double DQN consistently outperforms vanilla DQN on Atari.\n\n\n\n\nExercise 11 · Lecture 5 — Deep RL practice · hard · derivation\nWrite down the PPO clipped surrogate objective. Explain the role of the clipping and why it is preferred over the earlier TRPO trust-region constraint.\n\n\nShow solution\n\nLet r_t(\\theta) = \\pi_\\theta(a_t|s_t) / \\pi_{\\theta_{\\text{old}}}(a_t|s_t) be the importance-sampling ratio and \\hat{A}_t an advantage estimate. The PPO clipped objective is \nL^{\\text{CLIP}}(\\theta) = \\mathbb{E}_t \\left[ \\min\\!\\big( r_t(\\theta) \\hat{A}_t, \\; \\operatorname{clip}(r_t(\\theta), 1 - \\varepsilon, 1 + \\varepsilon) \\hat{A}_t \\big) \\right],\n typically with \\varepsilon = 0.2.\nRole of clipping. The ratio r_t measures how far the new policy has drifted from the old one for action a_t. When r_t exceeds 1 + \\varepsilon (policy got much more likely to take a_t) and \\hat{A}_t &gt; 0: the clip caps the objective at (1 + \\varepsilon)\\hat{A}_t, so further increasing \\pi_\\theta(a_t|s_t) gains nothing — no incentive to push the policy far from \\pi_{\\text{old}} in one step. When r_t &lt; 1 - \\varepsilon and \\hat{A}_t &lt; 0: similar cap on the downside. The \\min ensures the clipped version is used only when it’s more pessimistic than the unclipped — pessimism is a safety net.\nWhy preferred over TRPO. TRPO (Schulman et al. 2015) enforces \\mathbb{E}[D_{\\text{KL}}(\\pi_{\\text{old}} \\| \\pi_\\theta)] \\le \\delta via a quadratic approximation and conjugate gradient. PPO (Schulman et al. 2017) achieves similar “trust region” behaviour with: - No second-order approximation — plain SGD / Adam. - No hard constraint — differentiable penalty via clipping. - Multi-epoch minibatch training on one rollout batch.\nResult: PPO matches or beats TRPO empirically, is dramatically simpler to implement, and is the current default for continuous-control policy gradient.\n\n\n\nExercise 12 · Lab 1 — Q-learning on FrozenLake · medium · tuning\nIn FrozenLake-v1 (is_slippery=True, slip probability \\approx 0.33), Q-learning may fail to converge to the optimal policy with naive hyperparameters. Name three things you would check or change.\n\n\nShow solution\n\n\nExploration schedule. \\varepsilon must decay slowly enough that every state-action pair is visited many times. Common bugs: \\varepsilon decays to 0 in 1000 episodes but the problem needs 10^4+; the agent gets stuck in a locally greedy policy that avoids the slippery goal path. Fix: \\varepsilon = \\max(0.01, 1.0 / (1 + \\text{episode}/C)) with C \\sim 2000, or \\varepsilon = 0.1 held constant for the first 10 k episodes.\nLearning rate. \\alpha too large causes oscillation around the stochastic transitions (slip!); too small freezes learning. Fix: start \\alpha = 0.1; if converges to a suboptimal policy, lower to \\alpha = 0.05 or use state-action-dependent step size 1/(1 + N(s, a)).\nDiscount factor \\gamma. Default \\gamma = 0.99 is appropriate — the problem has long paths to the goal. \\gamma = 0.9 is too myopic; the agent discounts the goal reward too heavily and settles for shorter but failing paths. \\gamma = 1 is dangerous: the reward is only at the terminal state (success), and without discount the agent can’t tell early steps apart from late ones.\n\nFourth common bug. Treating a failed episode (fell in a hole) with reward 0 instead of −1. The reward sparsity is the hardest part of FrozenLake — many implementations add a small negative step penalty (reward shaping) to speed learning, which changes the optimal policy slightly but keeps it near-optimal.\n\n\n\nReturn to the course home.",
-    "crumbs": [
-      "Overview",
-      "Exercises"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html",
-    "href": "lectures/05-deep-rl-practice.html",
-    "title": "5 · Deep RL in practice",
-    "section": "",
-    "text": "By the end of this page you’ll be able to:\n\nExplain why DQN’s two tricks — experience replay and target networks — are what make Q-learning with function approximation work in practice.\nTrace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.\nPlace DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC’s entropy regularisation.\nDiagnose common training failures — exploding Q-values, NaN losses, exploration collapse — and recognise the remedies.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#what-youll-get-from-this-lecture",
-    "href": "lectures/05-deep-rl-practice.html#what-youll-get-from-this-lecture",
-    "title": "5 · Deep RL in practice",
-    "section": "",
-    "text": "By the end of this page you’ll be able to:\n\nExplain why DQN’s two tricks — experience replay and target networks — are what make Q-learning with function approximation work in practice.\nTrace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.\nPlace DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC’s entropy regularisation.\nDiagnose common training failures — exploding Q-values, NaN losses, exploration collapse — and recognise the remedies.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#the-dqn-moment",
-    "href": "lectures/05-deep-rl-practice.html#the-dqn-moment",
-    "title": "5 · Deep RL in practice",
-    "section": "The DQN moment",
-    "text": "The DQN moment\nMnih et al. (2015, Nature 518:529) showed that a single architecture — convolutional net + Q-learning — could reach human-level performance on 49 Atari games from raw pixels. The headline was the result; the contribution was two tricks that stabilise Q-learning with neural networks.\nTrick 1: experience replay. Store transitions (s, a, r, s', d) in a large buffer \\mathcal{D} (typically 10^5–10^6 entries), then at each training step sample a mini-batch uniformly from \\mathcal{D} instead of using the most recent transition.\nWhy it works: consecutive transitions from an episode are strongly correlated (the next state looks a lot like the current state). SGD assumes i.i.d. samples; feeding it correlated data breaks the assumption and destabilises training. Sampling from a large buffer approximately decorrelates the mini-batch.\nTrick 2: target network. The TD target \ny_t = r_t + \\gamma \\max_{a'} Q_{\\theta^-}(s_{t+1}, a')\n uses a frozen copy \\theta^- of the online parameters \\theta, updated every N steps (typically N = 10^4 gradient steps) by setting \\theta^- \\leftarrow \\theta.\nWhy it works: without the frozen target, every SGD step on \\theta changes the target y_t it’s trying to match — a moving target. Combined with function approximation and off-policy sampling (Sutton’s deadly triad), this causes Q-values to oscillate or diverge. The target network holds the goalposts still for N steps at a time.\nA third commonly reported trick in the Atari paper — reward clipping to [-1, +1] — is useful in Atari specifically (reward scale varies wildly across games) but is unnecessary and sometimes harmful on tasks where reward magnitude carries information. Skip it unless you’re explicitly reproducing Atari.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#dqn-concretely",
-    "href": "lectures/05-deep-rl-practice.html#dqn-concretely",
-    "title": "5 · Deep RL in practice",
-    "section": "DQN, concretely",
-    "text": "DQN, concretely\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport gymnasium as gym\nimport random\nfrom collections import deque\n\nclass QNet(nn.Module):\n    def __init__(self, obs_dim: int, n_actions: int, hidden: int = 128):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(obs_dim, hidden), nn.LayerNorm(hidden), nn.ReLU(),\n            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.ReLU(),\n            nn.Linear(hidden, n_actions),\n        )\n    def forward(self, s): return self.net(s)\n\ndef train_dqn(env_id: str = \"CartPole-v1\", total_steps: int = 50_000,\n              batch_size: int = 128, gamma: float = 0.99, lr: float = 3e-4,\n              buffer_size: int = 50_000, target_sync: int = 500,\n              eps_start: float = 1.0, eps_end: float = 0.05, eps_decay: int = 10_000):\n    env = gym.make(env_id)\n    obs_dim = env.observation_space.shape[0]\n    n_actions = env.action_space.n\n\n    q_online = QNet(obs_dim, n_actions)\n    q_target = QNet(obs_dim, n_actions)\n    q_target.load_state_dict(q_online.state_dict())\n    opt = torch.optim.Adam(q_online.parameters(), lr=lr)\n\n    buffer: deque = deque(maxlen=buffer_size)\n    s, _ = env.reset()\n    ep_return, ep_returns = 0.0, []\n\n    for step in range(total_steps):\n        eps = max(eps_end, eps_start - (eps_start - eps_end) * step / eps_decay)\n        if random.random() &lt; eps:\n            a = env.action_space.sample()\n        else:\n            with torch.no_grad():\n                a = int(q_online(torch.as_tensor(s, dtype=torch.float32)).argmax())\n\n        s_next, r, terminated, truncated, _ = env.step(a)\n        done = terminated or truncated\n        buffer.append((s, a, r, s_next, float(terminated)))  # bootstrap only on terminal\n        s = s_next\n        ep_return += r\n        if done:\n            ep_returns.append(ep_return)\n            ep_return, (s, _) = 0.0, env.reset()\n\n        if len(buffer) &gt;= batch_size:\n            batch = random.sample(buffer, batch_size)\n            ss, aa, rr, ss2, dd = zip(*batch)\n            ss  = torch.as_tensor(ss,  dtype=torch.float32)\n            ss2 = torch.as_tensor(ss2, dtype=torch.float32)\n            aa  = torch.as_tensor(aa,  dtype=torch.long).unsqueeze(-1)\n            rr  = torch.as_tensor(rr,  dtype=torch.float32)\n            dd  = torch.as_tensor(dd,  dtype=torch.float32)\n\n            q_sa = q_online(ss).gather(1, aa).squeeze(-1)\n            with torch.no_grad():\n                q_next = q_target(ss2).max(dim=1).values\n                y = rr + gamma * (1.0 - dd) * q_next\n            loss = F.smooth_l1_loss(q_sa, y)  # Huber — robust to outliers\n\n            opt.zero_grad()\n            loss.backward()\n            torch.nn.utils.clip_grad_norm_(q_online.parameters(), max_norm=10.0)\n            opt.step()\n\n        if step % target_sync == 0:\n            q_target.load_state_dict(q_online.state_dict())\n\n    return q_online, ep_returns\nThis hits the 500-return ceiling on CartPole-v1 in well under 50k steps on most seeds. Four small production choices worth flagging: Huber loss (smooth_l1_loss) is more forgiving than MSE when Q-values are briefly large; LayerNorm stabilises training on normalised and unnormalised observations alike; the terminal mask uses only terminated, not truncated, so the bootstrap target survives time-limit cutoffs correctly (van Hasselt, Doron et al. 2018 on time-limit bootstrapping); gradient clipping protects against occasional gradient spikes.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#the-dqn-improvements-that-stuck",
-    "href": "lectures/05-deep-rl-practice.html#the-dqn-improvements-that-stuck",
-    "title": "5 · Deep RL in practice",
-    "section": "The DQN improvements that stuck",
-    "text": "The DQN improvements that stuck\nDouble DQN (van Hasselt, Guez, Silver 2016, AAAI, arXiv:1509.06461). The \\max operator in the TD target systematically over-estimates Q^* because any noise in the Q-estimate feeds into the \\max. Double DQN decouples action-selection from action-evaluation: \ny_t = r_t + \\gamma \\, Q_{\\theta^-}\\!\\big(s_{t+1}, \\arg\\max_{a'} Q_\\theta(s_{t+1}, a')\\big).\n\nThe online net picks the action; the target net values it. On Atari, Double DQN uniformly reduced over-estimation and improved final scores. It’s a one-line code change; there’s no reason not to use it.\nDueling DQN (Wang, Schaul, Hessel et al. 2016, ICML, arXiv:1511.06581). Factor the Q-function as Q(s, a) = V(s) + A(s, a), with two network heads sharing a torso: \nQ(s, a; \\theta, \\alpha, \\beta) = V(s; \\theta, \\beta) + \\Big(A(s, a; \\theta, \\alpha) - \\tfrac{1}{|\\mathcal{A}|} \\sum_{a'} A(s, a'; \\theta, \\alpha)\\Big).\n\nThe mean-subtraction fixes the identifiability issue (V and A would otherwise be ambiguous up to a constant). Helps when many actions have similar values at a state — the critic learns V once instead of learning it implicitly from each Q(s, a).\nPrioritised experience replay (Schaul, Quan, Antonoglou, Silver 2016, ICLR, arXiv:1511.05952). Sample transitions with probability proportional to |{\\text{TD error}}|^\\alpha, with importance-sampling weights to correct the bias. Transitions where the agent is surprised get replayed more. Non-trivial to implement correctly (the sum-tree data structure, the IS correction) but a solid boost on sparse-reward tasks.\nNoisy networks (Fortunato et al. 2018, ICLR, arXiv:1706.10295). Replace \\varepsilon-greedy exploration with learned noise on the network weights. The noise scale is a parameter, trained end-to-end. Removes the exploration-schedule hyperparameter and gives state-dependent exploration.\nMulti-step bootstrapping / n-step returns. Use the n-step return \\sum_{k=0}^{n-1} \\gamma^k r_{t+k} + \\gamma^n \\max_{a'} Q_{\\theta^-}(s_{t+n}, a') instead of the 1-step target. Trades off bias (the target is biased when the policy changes within the n steps — we’re off-policy) against variance (more real reward signal in the target). n = 3 is a common default.\nDistributional RL (C51, QR-DQN) (Bellemare, Dabney, Munos 2017, ICML, arXiv:1707.06887; Dabney, Rowland, Bellemare, Munos 2018). Learn the distribution over returns, not just the mean. Even when only the mean is used for the policy, the auxiliary objective of predicting the full distribution regularises the representation and improves performance.\nRainbow (Hessel, Modayil, van Hasselt et al. 2018, AAAI, arXiv:1710.02298). Combines six of the above — Double DQN, Dueling, Prioritised replay, Multi-step, Distributional (C51), Noisy nets — into a single agent. Each improvement is largely orthogonal; stacking them gives state-of-the-art Atari performance from a single agent configuration. The paper’s ablation is a textbook example of how to measure “which trick matters.”",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#continuous-actions-ddpg-td3-sac",
-    "href": "lectures/05-deep-rl-practice.html#continuous-actions-ddpg-td3-sac",
-    "title": "5 · Deep RL in practice",
-    "section": "Continuous actions: DDPG, TD3, SAC",
-    "text": "Continuous actions: DDPG, TD3, SAC\nFor continuous action spaces, \\max_a Q(s, a) is intractable in general, so pure Q-learning doesn’t directly apply. The fix is to learn a deterministic or stochastic actor jointly with the critic, with gradients flowing through the critic to shape the actor — the deterministic policy gradient theorem (Silver et al. 2014, ICML).\nDDPG (Lillicrap et al. 2015, ICLR 2016, arXiv:1509.02971). Deterministic policy \\mu_\\theta(s) trained to maximise Q_\\phi(s, \\mu_\\theta(s)); critic trained like DQN with target networks and replay. Powerful but notoriously brittle — sensitive to hyperparameters, slow to tune, prone to premature exploration collapse. Use it only if you specifically need deterministic policies.\nTD3 — Twin Delayed DDPG (Fujimoto, Hoof, Meger 2018, ICML, arXiv:1802.09477). Three fixes to DDPG:\n\nTwin critics. Learn two Q-nets and use \\min(Q_{\\phi_1}, Q_{\\phi_2}) as the TD target. Suppresses DDPG’s over-estimation, same spirit as Double DQN.\nDelayed policy updates. Update the actor every d critic steps (typically d = 2). The critic stabilises before the actor chases it.\nTarget-policy smoothing. Add small noise to the target action, then clip. Regularises the critic and prevents it from over-fitting to sharp peaks in Q.\n\nTD3 is what DDPG should have been. Prefer it anywhere DDPG was the obvious choice.\nSAC — Soft Actor-Critic (Haarnoja, Zhou, Abbeel, Levine 2018, ICML, arXiv:1801.01290; revised 2018 version, arXiv:1812.05905). Stochastic Gaussian policy, maximum-entropy objective: \nJ_{\\text{SAC}}(\\pi) = \\mathbb{E}_{\\tau \\sim \\pi}\\!\\left[\\sum_t r_t + \\alpha \\, \\mathcal{H}[\\pi(\\cdot \\mid s_t)]\\right].\n\nThe entropy bonus \\alpha \\, \\mathcal{H} incentivises stochasticity — the policy only becomes deterministic where the return clearly demands it. In the Bellman backup, the usual \\max_{a'} Q is replaced by a soft-max \\mathbb{E}_{a' \\sim \\pi}[Q(s', a') - \\alpha \\log \\pi(a' \\mid s')]. The temperature \\alpha can be tuned by a target-entropy constraint (the 2018 revision) — effectively self-tuning.\nSAC is the modern default for off-policy continuous control. It’s sample-efficient (orders of magnitude better than PPO on MuJoCo tasks), stable across seeds, and almost hyperparameter-free once you set target entropy from the action-dim rule-of-thumb -|\\mathcal{A}|.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#model-based-rl-briefly",
-    "href": "lectures/05-deep-rl-practice.html#model-based-rl-briefly",
-    "title": "5 · Deep RL in practice",
-    "section": "Model-based RL, briefly",
-    "text": "Model-based RL, briefly\nEverything above is model-free: the agent never predicts p(s' \\mid s, a). Model-based RL learns a world model and uses it for planning, synthetic rollouts, or value estimation.\nDyna-style (Sutton 1990): interleave real-environment steps with “imagined” transitions sampled from the learned model, used for extra Q-learning updates. Boosts sample efficiency when the model is accurate.\nMuZero (Schrittwieser et al. 2020, Nature 588:604; arXiv:1911.08265). Trains a latent dynamics model jointly with value and policy heads, uses MCTS at decision time — matching AlphaZero’s performance on chess, shogi, and Go while also handling Atari. The core insight: the model doesn’t need to predict pixel-level observations, only the values and policies downstream decisions will use. A clean separation of “what to predict” from “how to plan.”\nDreamer v3 (Hafner, Pasukonis, Ba, Lillicrap 2024, Nature, arXiv:2301.04104). Trains an RSSM (recurrent state-space model) world model and does pure imagination-based training. Reaches strong performance across a benchmark of 150 tasks with a single hyperparameter configuration — a rare example of a deep-RL method that just works out of the box.\nModel-based RL is a live research area. Model-free is still the default when environment steps are cheap; model-based wins when steps are expensive and you can tolerate model bias.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#common-training-failures-and-how-to-diagnose-them",
-    "href": "lectures/05-deep-rl-practice.html#common-training-failures-and-how-to-diagnose-them",
-    "title": "5 · Deep RL in practice",
-    "section": "Common training failures and how to diagnose them",
-    "text": "Common training failures and how to diagnose them\nQ-value explosion. You see Q-values growing without bound (logs show Q \\to 10^5 and climbing). Usually one of:\n\nReward scale too large (e.g., rewards of order 10^3 with \\gamma = 0.99 imply returns of order 10^5 before they saturate — reward normalisation or clipping helps).\nTarget network not actually frozen (a bug — check gradients don’t flow into \\theta^-).\nGradient clipping not in place; a single bad batch blows up the net.\n\nLoss goes to NaN. Usually a reward-scale or numerical issue. Common causes: a log(0) from a policy that collapsed to deterministic; an exploding gradient that pushed weights into the regime where the next forward pass overflows; a learning rate too high. Check for inf in rewards and observations first, add gradient clipping, lower learning rate to 3 \\times 10^{-4} (Adam’s safe default).\nExploration collapse. Return plateaus at a bad local policy; the agent stops exploring and never finds the good trajectory. Symptoms: entropy of the policy drops too fast; \\varepsilon decays to its floor before the agent has solved the task. Fix: slower \\varepsilon decay, higher entropy bonus (PPO/SAC), prioritised replay, intrinsic motivation (curiosity bonus), or simpler — a better-shaped reward.\nReturn is stochastic between seeds. The same algorithm on the same environment gives wildly different learning curves across seeds. This is normal in deep RL (Henderson et al. 2018 AAAI, arXiv:1709.06560 “Deep Reinforcement Learning That Matters” — the paper every deep-RL paper cites to justify reporting more seeds). Run at least 5 seeds, report mean and 95% bootstrap CI (Agarwal, Schwarzer, Castro, Courville, Bellemare 2021 NeurIPS “Deep Reinforcement Learning at the Edge of the Statistical Precipice”, arXiv:2108.13264, gives the right statistical tooling). A single seed means nothing.\nCatastrophic forgetting in the replay buffer. The buffer is dominated by stale, poor-quality trajectories from early training; the agent can’t improve because its gradient updates average over bad data. Mitigation: use a smaller buffer (counterintuitively — forces the buffer to reflect recent-ish policy), prioritised replay, or reset the buffer when the policy improves dramatically.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#practical-defaults-that-generalise",
-    "href": "lectures/05-deep-rl-practice.html#practical-defaults-that-generalise",
-    "title": "5 · Deep RL in practice",
-    "section": "Practical defaults that generalise",
-    "text": "Practical defaults that generalise\n\nNormalise observations. Running mean/variance updated online. Even on bounded observations, this centres and scales to unit variance and helps optimisation.\nNormalise returns, not raw rewards. Reward scale affects the value function; return normalisation (via a running estimate of return std) keeps the value target in a reasonable range.\nLayer norm, not batch norm. Batch norm interacts badly with the small batches and non-stationary data distribution of RL. Layer norm is safe.\nAdam at 3 \\times 10^{-4}. The default that survived from Kingma & Ba (2015) to Rainbow to SAC. Lower if you see instability; higher almost never helps.\nLog Q-values, episode return, action distribution, policy entropy, gradient norms. Each catches a different failure mode. The hour you spend setting up good logging saves days of debugging.\nBenchmark against a strong baseline. stable-baselines3 (PPO, SAC, DQN) and cleanrl are both maintained; if your implementation can’t match SB3’s PPO on CartPole in 50k steps, you have a bug, not a research insight.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#honest-caveats",
-    "href": "lectures/05-deep-rl-practice.html#honest-caveats",
-    "title": "5 · Deep RL in practice",
-    "section": "Honest caveats",
-    "text": "Honest caveats\n\nDeep RL has a well-documented reproducibility problem. A 2018 result, re-run on 2024 PyTorch with the same hyperparameters, often looks different — library version drift (gym vs gymnasium, torch 1.x vs 2.x), small numerical changes in environments, and random-seed sensitivity all compound. Cite the exact commit when publishing.\nThe algorithm you pick matters less than most tutorials imply. Reward design, observation preprocessing, and environment stationarity usually dominate the algorithm choice. If PPO doesn’t train, try the environment first, the reward second, SAC third. The algorithm is the last thing to blame.\n“SOTA on Atari” is mostly solved; the frontier of deep RL has moved to fine-tuning foundation models (RLHF/RLAIF), robotics, and open-ended agentic tasks. Rainbow-style improvements on classic benchmarks are no longer the research frontier.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#references",
-    "href": "lectures/05-deep-rl-practice.html#references",
-    "title": "5 · Deep RL in practice",
-    "section": "References",
-    "text": "References\n\nMnih, V., Kavukcuoglu, K., Silver, D. et al. “Human-level control through deep reinforcement learning.” Nature 518:529–533, 2015. The DQN paper.\nvan Hasselt, H., Guez, A. & Silver, D. “Deep reinforcement learning with double Q-learning.” AAAI 2016. arXiv:1509.06461.\nWang, Z., Schaul, T., Hessel, M., van Hasselt, H., Lanctot, M. & de Freitas, N. “Dueling network architectures for deep reinforcement learning.” ICML 2016. arXiv:1511.06581.\nSchaul, T., Quan, J., Antonoglou, I. & Silver, D. “Prioritized experience replay.” ICLR 2016. arXiv:1511.05952.\nHessel, M., Modayil, J., van Hasselt, H. et al. “Rainbow: Combining improvements in deep reinforcement learning.” AAAI 2018. arXiv:1710.02298.\nLillicrap, T. P., Hunt, J. J., Pritzel, A. et al. “Continuous control with deep reinforcement learning.” ICLR 2016. arXiv:1509.02971. The DDPG paper.\nFujimoto, S., van Hoof, H. & Meger, D. “Addressing function approximation error in actor-critic methods.” ICML 2018. arXiv:1802.09477. The TD3 paper.\nHaarnoja, T., Zhou, A., Abbeel, P. & Levine, S. “Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor.” ICML 2018. arXiv:1801.01290.\nSchrittwieser, J., Antonoglou, I., Hubert, T. et al. “Mastering Atari, Go, chess and shogi by planning with a learned model.” Nature 588:604–609, 2020. The MuZero paper. arXiv:1911.08265.\nHafner, D., Pasukonis, J., Ba, J. & Lillicrap, T. “Mastering diverse control tasks through world models.” Nature 2024. arXiv:2301.04104. The Dreamer v3 paper.\nHenderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D. & Meger, D. “Deep reinforcement learning that matters.” AAAI 2018. arXiv:1709.06560.\nAgarwal, R., Schwarzer, M., Castro, P. S., Courville, A. & Bellemare, M. G. “Deep reinforcement learning at the edge of the statistical precipice.” NeurIPS 2021. arXiv:2108.13264.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
-    "objectID": "lectures/05-deep-rl-practice.html#next",
-    "href": "lectures/05-deep-rl-practice.html#next",
-    "title": "5 · Deep RL in practice",
-    "section": "Next",
-    "text": "Next\nReturn to course home · or try Lab 1 · Q-learning on FrozenLake.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Deep RL in practice"
-    ]
-  },
-  {
     "objectID": "lectures/02-dynamic-programming.html",
     "href": "lectures/02-dynamic-programming.html",
     "title": "2 · Dynamic programming",
@@ -971,6 +453,524 @@
       "Overview",
       "Lectures",
       "3 · Temporal-difference learning"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html",
+    "href": "lectures/05-deep-rl-practice.html",
+    "title": "5 · Deep RL in practice",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nExplain why DQN’s two tricks — experience replay and target networks — are what make Q-learning with function approximation work in practice.\nTrace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.\nPlace DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC’s entropy regularisation.\nDiagnose common training failures — exploding Q-values, NaN losses, exploration collapse — and recognise the remedies.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#what-youll-get-from-this-lecture",
+    "href": "lectures/05-deep-rl-practice.html#what-youll-get-from-this-lecture",
+    "title": "5 · Deep RL in practice",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nExplain why DQN’s two tricks — experience replay and target networks — are what make Q-learning with function approximation work in practice.\nTrace the lineage from DQN through Double DQN, Dueling DQN, and the six improvements combined in Rainbow.\nPlace DDPG, TD3, and SAC in the continuous-action half of the family tree, and explain SAC’s entropy regularisation.\nDiagnose common training failures — exploding Q-values, NaN losses, exploration collapse — and recognise the remedies.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#the-dqn-moment",
+    "href": "lectures/05-deep-rl-practice.html#the-dqn-moment",
+    "title": "5 · Deep RL in practice",
+    "section": "The DQN moment",
+    "text": "The DQN moment\nMnih et al. (2015, Nature 518:529) showed that a single architecture — convolutional net + Q-learning — could reach human-level performance on 49 Atari games from raw pixels. The headline was the result; the contribution was two tricks that stabilise Q-learning with neural networks.\nTrick 1: experience replay. Store transitions (s, a, r, s', d) in a large buffer \\mathcal{D} (typically 10^5–10^6 entries), then at each training step sample a mini-batch uniformly from \\mathcal{D} instead of using the most recent transition.\nWhy it works: consecutive transitions from an episode are strongly correlated (the next state looks a lot like the current state). SGD assumes i.i.d. samples; feeding it correlated data breaks the assumption and destabilises training. Sampling from a large buffer approximately decorrelates the mini-batch.\nTrick 2: target network. The TD target \ny_t = r_t + \\gamma \\max_{a'} Q_{\\theta^-}(s_{t+1}, a')\n uses a frozen copy \\theta^- of the online parameters \\theta, updated every N steps (typically N = 10^4 gradient steps) by setting \\theta^- \\leftarrow \\theta.\nWhy it works: without the frozen target, every SGD step on \\theta changes the target y_t it’s trying to match — a moving target. Combined with function approximation and off-policy sampling (Sutton’s deadly triad), this causes Q-values to oscillate or diverge. The target network holds the goalposts still for N steps at a time.\nA third commonly reported trick in the Atari paper — reward clipping to [-1, +1] — is useful in Atari specifically (reward scale varies wildly across games) but is unnecessary and sometimes harmful on tasks where reward magnitude carries information. Skip it unless you’re explicitly reproducing Atari.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#dqn-concretely",
+    "href": "lectures/05-deep-rl-practice.html#dqn-concretely",
+    "title": "5 · Deep RL in practice",
+    "section": "DQN, concretely",
+    "text": "DQN, concretely\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport gymnasium as gym\nimport random\nfrom collections import deque\n\nclass QNet(nn.Module):\n    def __init__(self, obs_dim: int, n_actions: int, hidden: int = 128):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(obs_dim, hidden), nn.LayerNorm(hidden), nn.ReLU(),\n            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.ReLU(),\n            nn.Linear(hidden, n_actions),\n        )\n    def forward(self, s): return self.net(s)\n\ndef train_dqn(env_id: str = \"CartPole-v1\", total_steps: int = 50_000,\n              batch_size: int = 128, gamma: float = 0.99, lr: float = 3e-4,\n              buffer_size: int = 50_000, target_sync: int = 500,\n              eps_start: float = 1.0, eps_end: float = 0.05, eps_decay: int = 10_000):\n    env = gym.make(env_id)\n    obs_dim = env.observation_space.shape[0]\n    n_actions = env.action_space.n\n\n    q_online = QNet(obs_dim, n_actions)\n    q_target = QNet(obs_dim, n_actions)\n    q_target.load_state_dict(q_online.state_dict())\n    opt = torch.optim.Adam(q_online.parameters(), lr=lr)\n\n    buffer: deque = deque(maxlen=buffer_size)\n    s, _ = env.reset()\n    ep_return, ep_returns = 0.0, []\n\n    for step in range(total_steps):\n        eps = max(eps_end, eps_start - (eps_start - eps_end) * step / eps_decay)\n        if random.random() &lt; eps:\n            a = env.action_space.sample()\n        else:\n            with torch.no_grad():\n                a = int(q_online(torch.as_tensor(s, dtype=torch.float32)).argmax())\n\n        s_next, r, terminated, truncated, _ = env.step(a)\n        done = terminated or truncated\n        buffer.append((s, a, r, s_next, float(terminated)))  # bootstrap only on terminal\n        s = s_next\n        ep_return += r\n        if done:\n            ep_returns.append(ep_return)\n            ep_return, (s, _) = 0.0, env.reset()\n\n        if len(buffer) &gt;= batch_size:\n            batch = random.sample(buffer, batch_size)\n            ss, aa, rr, ss2, dd = zip(*batch)\n            ss  = torch.as_tensor(ss,  dtype=torch.float32)\n            ss2 = torch.as_tensor(ss2, dtype=torch.float32)\n            aa  = torch.as_tensor(aa,  dtype=torch.long).unsqueeze(-1)\n            rr  = torch.as_tensor(rr,  dtype=torch.float32)\n            dd  = torch.as_tensor(dd,  dtype=torch.float32)\n\n            q_sa = q_online(ss).gather(1, aa).squeeze(-1)\n            with torch.no_grad():\n                q_next = q_target(ss2).max(dim=1).values\n                y = rr + gamma * (1.0 - dd) * q_next\n            loss = F.smooth_l1_loss(q_sa, y)  # Huber — robust to outliers\n\n            opt.zero_grad()\n            loss.backward()\n            torch.nn.utils.clip_grad_norm_(q_online.parameters(), max_norm=10.0)\n            opt.step()\n\n        if step % target_sync == 0:\n            q_target.load_state_dict(q_online.state_dict())\n\n    return q_online, ep_returns\nThis hits the 500-return ceiling on CartPole-v1 in well under 50k steps on most seeds. Four small production choices worth flagging: Huber loss (smooth_l1_loss) is more forgiving than MSE when Q-values are briefly large; LayerNorm stabilises training on normalised and unnormalised observations alike; the terminal mask uses only terminated, not truncated, so the bootstrap target survives time-limit cutoffs correctly (van Hasselt, Doron et al. 2018 on time-limit bootstrapping); gradient clipping protects against occasional gradient spikes.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#the-dqn-improvements-that-stuck",
+    "href": "lectures/05-deep-rl-practice.html#the-dqn-improvements-that-stuck",
+    "title": "5 · Deep RL in practice",
+    "section": "The DQN improvements that stuck",
+    "text": "The DQN improvements that stuck\nDouble DQN (van Hasselt, Guez, Silver 2016, AAAI, arXiv:1509.06461). The \\max operator in the TD target systematically over-estimates Q^* because any noise in the Q-estimate feeds into the \\max. Double DQN decouples action-selection from action-evaluation: \ny_t = r_t + \\gamma \\, Q_{\\theta^-}\\!\\big(s_{t+1}, \\arg\\max_{a'} Q_\\theta(s_{t+1}, a')\\big).\n\nThe online net picks the action; the target net values it. On Atari, Double DQN uniformly reduced over-estimation and improved final scores. It’s a one-line code change; there’s no reason not to use it.\nDueling DQN (Wang, Schaul, Hessel et al. 2016, ICML, arXiv:1511.06581). Factor the Q-function as Q(s, a) = V(s) + A(s, a), with two network heads sharing a torso: \nQ(s, a; \\theta, \\alpha, \\beta) = V(s; \\theta, \\beta) + \\Big(A(s, a; \\theta, \\alpha) - \\tfrac{1}{|\\mathcal{A}|} \\sum_{a'} A(s, a'; \\theta, \\alpha)\\Big).\n\nThe mean-subtraction fixes the identifiability issue (V and A would otherwise be ambiguous up to a constant). Helps when many actions have similar values at a state — the critic learns V once instead of learning it implicitly from each Q(s, a).\nPrioritised experience replay (Schaul, Quan, Antonoglou, Silver 2016, ICLR, arXiv:1511.05952). Sample transitions with probability proportional to |{\\text{TD error}}|^\\alpha, with importance-sampling weights to correct the bias. Transitions where the agent is surprised get replayed more. Non-trivial to implement correctly (the sum-tree data structure, the IS correction) but a solid boost on sparse-reward tasks.\nNoisy networks (Fortunato et al. 2018, ICLR, arXiv:1706.10295). Replace \\varepsilon-greedy exploration with learned noise on the network weights. The noise scale is a parameter, trained end-to-end. Removes the exploration-schedule hyperparameter and gives state-dependent exploration.\nMulti-step bootstrapping / n-step returns. Use the n-step return \\sum_{k=0}^{n-1} \\gamma^k r_{t+k} + \\gamma^n \\max_{a'} Q_{\\theta^-}(s_{t+n}, a') instead of the 1-step target. Trades off bias (the target is biased when the policy changes within the n steps — we’re off-policy) against variance (more real reward signal in the target). n = 3 is a common default.\nDistributional RL (C51, QR-DQN) (Bellemare, Dabney, Munos 2017, ICML, arXiv:1707.06887; Dabney, Rowland, Bellemare, Munos 2018). Learn the distribution over returns, not just the mean. Even when only the mean is used for the policy, the auxiliary objective of predicting the full distribution regularises the representation and improves performance.\nRainbow (Hessel, Modayil, van Hasselt et al. 2018, AAAI, arXiv:1710.02298). Combines six of the above — Double DQN, Dueling, Prioritised replay, Multi-step, Distributional (C51), Noisy nets — into a single agent. Each improvement is largely orthogonal; stacking them gives state-of-the-art Atari performance from a single agent configuration. The paper’s ablation is a textbook example of how to measure “which trick matters.”",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#continuous-actions-ddpg-td3-sac",
+    "href": "lectures/05-deep-rl-practice.html#continuous-actions-ddpg-td3-sac",
+    "title": "5 · Deep RL in practice",
+    "section": "Continuous actions: DDPG, TD3, SAC",
+    "text": "Continuous actions: DDPG, TD3, SAC\nFor continuous action spaces, \\max_a Q(s, a) is intractable in general, so pure Q-learning doesn’t directly apply. The fix is to learn a deterministic or stochastic actor jointly with the critic, with gradients flowing through the critic to shape the actor — the deterministic policy gradient theorem (Silver et al. 2014, ICML).\nDDPG (Lillicrap et al. 2015, ICLR 2016, arXiv:1509.02971). Deterministic policy \\mu_\\theta(s) trained to maximise Q_\\phi(s, \\mu_\\theta(s)); critic trained like DQN with target networks and replay. Powerful but notoriously brittle — sensitive to hyperparameters, slow to tune, prone to premature exploration collapse. Use it only if you specifically need deterministic policies.\nTD3 — Twin Delayed DDPG (Fujimoto, Hoof, Meger 2018, ICML, arXiv:1802.09477). Three fixes to DDPG:\n\nTwin critics. Learn two Q-nets and use \\min(Q_{\\phi_1}, Q_{\\phi_2}) as the TD target. Suppresses DDPG’s over-estimation, same spirit as Double DQN.\nDelayed policy updates. Update the actor every d critic steps (typically d = 2). The critic stabilises before the actor chases it.\nTarget-policy smoothing. Add small noise to the target action, then clip. Regularises the critic and prevents it from over-fitting to sharp peaks in Q.\n\nTD3 is what DDPG should have been. Prefer it anywhere DDPG was the obvious choice.\nSAC — Soft Actor-Critic (Haarnoja, Zhou, Abbeel, Levine 2018, ICML, arXiv:1801.01290; revised 2018 version, arXiv:1812.05905). Stochastic Gaussian policy, maximum-entropy objective: \nJ_{\\text{SAC}}(\\pi) = \\mathbb{E}_{\\tau \\sim \\pi}\\!\\left[\\sum_t r_t + \\alpha \\, \\mathcal{H}[\\pi(\\cdot \\mid s_t)]\\right].\n\nThe entropy bonus \\alpha \\, \\mathcal{H} incentivises stochasticity — the policy only becomes deterministic where the return clearly demands it. In the Bellman backup, the usual \\max_{a'} Q is replaced by a soft-max \\mathbb{E}_{a' \\sim \\pi}[Q(s', a') - \\alpha \\log \\pi(a' \\mid s')]. The temperature \\alpha can be tuned by a target-entropy constraint (the 2018 revision) — effectively self-tuning.\nSAC is the modern default for off-policy continuous control. It’s sample-efficient (orders of magnitude better than PPO on MuJoCo tasks), stable across seeds, and almost hyperparameter-free once you set target entropy from the action-dim rule-of-thumb -|\\mathcal{A}|.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#model-based-rl-briefly",
+    "href": "lectures/05-deep-rl-practice.html#model-based-rl-briefly",
+    "title": "5 · Deep RL in practice",
+    "section": "Model-based RL, briefly",
+    "text": "Model-based RL, briefly\nEverything above is model-free: the agent never predicts p(s' \\mid s, a). Model-based RL learns a world model and uses it for planning, synthetic rollouts, or value estimation.\nDyna-style (Sutton 1990): interleave real-environment steps with “imagined” transitions sampled from the learned model, used for extra Q-learning updates. Boosts sample efficiency when the model is accurate.\nMuZero (Schrittwieser et al. 2020, Nature 588:604; arXiv:1911.08265). Trains a latent dynamics model jointly with value and policy heads, uses MCTS at decision time — matching AlphaZero’s performance on chess, shogi, and Go while also handling Atari. The core insight: the model doesn’t need to predict pixel-level observations, only the values and policies downstream decisions will use. A clean separation of “what to predict” from “how to plan.”\nDreamer v3 (Hafner, Pasukonis, Ba, Lillicrap 2024, Nature, arXiv:2301.04104). Trains an RSSM (recurrent state-space model) world model and does pure imagination-based training. Reaches strong performance across a benchmark of 150 tasks with a single hyperparameter configuration — a rare example of a deep-RL method that just works out of the box.\nModel-based RL is a live research area. Model-free is still the default when environment steps are cheap; model-based wins when steps are expensive and you can tolerate model bias.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#common-training-failures-and-how-to-diagnose-them",
+    "href": "lectures/05-deep-rl-practice.html#common-training-failures-and-how-to-diagnose-them",
+    "title": "5 · Deep RL in practice",
+    "section": "Common training failures and how to diagnose them",
+    "text": "Common training failures and how to diagnose them\nQ-value explosion. You see Q-values growing without bound (logs show Q \\to 10^5 and climbing). Usually one of:\n\nReward scale too large (e.g., rewards of order 10^3 with \\gamma = 0.99 imply returns of order 10^5 before they saturate — reward normalisation or clipping helps).\nTarget network not actually frozen (a bug — check gradients don’t flow into \\theta^-).\nGradient clipping not in place; a single bad batch blows up the net.\n\nLoss goes to NaN. Usually a reward-scale or numerical issue. Common causes: a log(0) from a policy that collapsed to deterministic; an exploding gradient that pushed weights into the regime where the next forward pass overflows; a learning rate too high. Check for inf in rewards and observations first, add gradient clipping, lower learning rate to 3 \\times 10^{-4} (Adam’s safe default).\nExploration collapse. Return plateaus at a bad local policy; the agent stops exploring and never finds the good trajectory. Symptoms: entropy of the policy drops too fast; \\varepsilon decays to its floor before the agent has solved the task. Fix: slower \\varepsilon decay, higher entropy bonus (PPO/SAC), prioritised replay, intrinsic motivation (curiosity bonus), or simpler — a better-shaped reward.\nReturn is stochastic between seeds. The same algorithm on the same environment gives wildly different learning curves across seeds. This is normal in deep RL (Henderson et al. 2018 AAAI, arXiv:1709.06560 “Deep Reinforcement Learning That Matters” — the paper every deep-RL paper cites to justify reporting more seeds). Run at least 5 seeds, report mean and 95% bootstrap CI (Agarwal, Schwarzer, Castro, Courville, Bellemare 2021 NeurIPS “Deep Reinforcement Learning at the Edge of the Statistical Precipice”, arXiv:2108.13264, gives the right statistical tooling). A single seed means nothing.\nCatastrophic forgetting in the replay buffer. The buffer is dominated by stale, poor-quality trajectories from early training; the agent can’t improve because its gradient updates average over bad data. Mitigation: use a smaller buffer (counterintuitively — forces the buffer to reflect recent-ish policy), prioritised replay, or reset the buffer when the policy improves dramatically.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#practical-defaults-that-generalise",
+    "href": "lectures/05-deep-rl-practice.html#practical-defaults-that-generalise",
+    "title": "5 · Deep RL in practice",
+    "section": "Practical defaults that generalise",
+    "text": "Practical defaults that generalise\n\nNormalise observations. Running mean/variance updated online. Even on bounded observations, this centres and scales to unit variance and helps optimisation.\nNormalise returns, not raw rewards. Reward scale affects the value function; return normalisation (via a running estimate of return std) keeps the value target in a reasonable range.\nLayer norm, not batch norm. Batch norm interacts badly with the small batches and non-stationary data distribution of RL. Layer norm is safe.\nAdam at 3 \\times 10^{-4}. The default that survived from Kingma & Ba (2015) to Rainbow to SAC. Lower if you see instability; higher almost never helps.\nLog Q-values, episode return, action distribution, policy entropy, gradient norms. Each catches a different failure mode. The hour you spend setting up good logging saves days of debugging.\nBenchmark against a strong baseline. stable-baselines3 (PPO, SAC, DQN) and cleanrl are both maintained; if your implementation can’t match SB3’s PPO on CartPole in 50k steps, you have a bug, not a research insight.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#honest-caveats",
+    "href": "lectures/05-deep-rl-practice.html#honest-caveats",
+    "title": "5 · Deep RL in practice",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nDeep RL has a well-documented reproducibility problem. A 2018 result, re-run on 2024 PyTorch with the same hyperparameters, often looks different — library version drift (gym vs gymnasium, torch 1.x vs 2.x), small numerical changes in environments, and random-seed sensitivity all compound. Cite the exact commit when publishing.\nThe algorithm you pick matters less than most tutorials imply. Reward design, observation preprocessing, and environment stationarity usually dominate the algorithm choice. If PPO doesn’t train, try the environment first, the reward second, SAC third. The algorithm is the last thing to blame.\n“SOTA on Atari” is mostly solved; the frontier of deep RL has moved to fine-tuning foundation models (RLHF/RLAIF), robotics, and open-ended agentic tasks. Rainbow-style improvements on classic benchmarks are no longer the research frontier.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#references",
+    "href": "lectures/05-deep-rl-practice.html#references",
+    "title": "5 · Deep RL in practice",
+    "section": "References",
+    "text": "References\n\nMnih, V., Kavukcuoglu, K., Silver, D. et al. “Human-level control through deep reinforcement learning.” Nature 518:529–533, 2015. The DQN paper.\nvan Hasselt, H., Guez, A. & Silver, D. “Deep reinforcement learning with double Q-learning.” AAAI 2016. arXiv:1509.06461.\nWang, Z., Schaul, T., Hessel, M., van Hasselt, H., Lanctot, M. & de Freitas, N. “Dueling network architectures for deep reinforcement learning.” ICML 2016. arXiv:1511.06581.\nSchaul, T., Quan, J., Antonoglou, I. & Silver, D. “Prioritized experience replay.” ICLR 2016. arXiv:1511.05952.\nHessel, M., Modayil, J., van Hasselt, H. et al. “Rainbow: Combining improvements in deep reinforcement learning.” AAAI 2018. arXiv:1710.02298.\nLillicrap, T. P., Hunt, J. J., Pritzel, A. et al. “Continuous control with deep reinforcement learning.” ICLR 2016. arXiv:1509.02971. The DDPG paper.\nFujimoto, S., van Hoof, H. & Meger, D. “Addressing function approximation error in actor-critic methods.” ICML 2018. arXiv:1802.09477. The TD3 paper.\nHaarnoja, T., Zhou, A., Abbeel, P. & Levine, S. “Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor.” ICML 2018. arXiv:1801.01290.\nSchrittwieser, J., Antonoglou, I., Hubert, T. et al. “Mastering Atari, Go, chess and shogi by planning with a learned model.” Nature 588:604–609, 2020. The MuZero paper. arXiv:1911.08265.\nHafner, D., Pasukonis, J., Ba, J. & Lillicrap, T. “Mastering diverse control tasks through world models.” Nature 2024. arXiv:2301.04104. The Dreamer v3 paper.\nHenderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D. & Meger, D. “Deep reinforcement learning that matters.” AAAI 2018. arXiv:1709.06560.\nAgarwal, R., Schwarzer, M., Castro, P. S., Courville, A. & Bellemare, M. G. “Deep reinforcement learning at the edge of the statistical precipice.” NeurIPS 2021. arXiv:2108.13264.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/05-deep-rl-practice.html#next",
+    "href": "lectures/05-deep-rl-practice.html#next",
+    "title": "5 · Deep RL in practice",
+    "section": "Next",
+    "text": "Next\nReturn to course home · or try Lab 1 · Q-learning on FrozenLake.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Deep RL in practice"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html",
+    "href": "lectures/04-policy-gradients.html",
+    "title": "4 · Policy gradients",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nDerive the policy-gradient theorem from the log-derivative trick and explain why it works even though the trajectory distribution depends on \\theta.\nProve that any state-dependent baseline b(s) leaves the gradient unbiased, and understand why the value function V^\\pi(s) is a near-optimal choice.\nWrite down REINFORCE, actor-critic, A2C, and GAE, and see each as a different bias-variance point on the same estimator.\nExplain the KL trust region in TRPO, and why PPO’s clipped surrogate captures most of the benefit with first-order optimisation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#what-youll-get-from-this-lecture",
+    "href": "lectures/04-policy-gradients.html#what-youll-get-from-this-lecture",
+    "title": "4 · Policy gradients",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nDerive the policy-gradient theorem from the log-derivative trick and explain why it works even though the trajectory distribution depends on \\theta.\nProve that any state-dependent baseline b(s) leaves the gradient unbiased, and understand why the value function V^\\pi(s) is a near-optimal choice.\nWrite down REINFORCE, actor-critic, A2C, and GAE, and see each as a different bias-variance point on the same estimator.\nExplain the KL trust region in TRPO, and why PPO’s clipped surrogate captures most of the benefit with first-order optimisation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#from-value-iteration-to-direct-policy-search",
+    "href": "lectures/04-policy-gradients.html#from-value-iteration-to-direct-policy-search",
+    "title": "4 · Policy gradients",
+    "section": "From value iteration to direct policy search",
+    "text": "From value iteration to direct policy search\nValue-based methods (Lecture 3) learn Q^* and extract a greedy policy. This works beautifully for discrete, small-ish action spaces, but it has three sharp limitations:\n\nContinuous actions force \\max_a Q(s,a) to be a sub-problem — tractable only for special Q-shapes.\nStochastic optimal policies (partially observed MDPs, matrix games) can’t be represented by a deterministic argmax.\nQ-learning is off-policy and unstable in the deep regime (the deadly triad — covered in Lecture 5).\n\nPolicy-gradient methods parametrise the policy directly \\pi_\\theta(a \\mid s) — a neural network, say, with a Gaussian or categorical head — and do gradient ascent on the expected return \nJ(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\sum_{t=0}^{T} \\gamma^t r_t\\right].\n\nThe miracle: even though the distribution over trajectories \\tau depends on \\theta (changing \\theta changes which transitions you see), the gradient \\nabla_\\theta J is still an expectation we can estimate from samples.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#the-policy-gradient-theorem",
+    "href": "lectures/04-policy-gradients.html#the-policy-gradient-theorem",
+    "title": "4 · Policy gradients",
+    "section": "The policy-gradient theorem",
+    "text": "The policy-gradient theorem\nLet p_\\theta(\\tau) denote the probability of trajectory \\tau = (s_0, a_0, s_1, a_1, \\ldots, s_T) under \\pi_\\theta: \np_\\theta(\\tau) = \\mu_0(s_0) \\prod_{t=0}^{T-1} \\pi_\\theta(a_t \\mid s_t) \\, p(s_{t+1} \\mid s_t, a_t).\n\nWrite the return as R(\\tau) = \\sum_t \\gamma^t r_t. Then J(\\theta) = \\int p_\\theta(\\tau) R(\\tau) \\, d\\tau and \n\\nabla_\\theta J(\\theta) = \\int \\nabla_\\theta p_\\theta(\\tau) \\, R(\\tau) \\, d\\tau.\n\nThe gradient of p_\\theta is intractable on its own, but the log-derivative trick \\nabla_\\theta p = p \\cdot \\nabla_\\theta \\log p converts it into an expectation: \n\\nabla_\\theta J(\\theta) = \\int p_\\theta(\\tau) \\, \\nabla_\\theta \\log p_\\theta(\\tau) \\, R(\\tau) \\, d\\tau = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\big[\\nabla_\\theta \\log p_\\theta(\\tau) \\, R(\\tau)\\big].\n\nNow the key observation: the transition kernel p(s_{t+1} \\mid s_t, a_t) and the initial distribution \\mu_0 don’t depend on \\theta. Taking \\log and \\nabla_\\theta of the trajectory factorisation, \n\\nabla_\\theta \\log p_\\theta(\\tau) = \\sum_{t=0}^{T-1} \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t).\n\nSo the model of the environment vanishes — the gradient only touches the policy: \n\\boxed{\\;\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\sum_{t=0}^{T-1} \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot R(\\tau)\\right].\\;}\n\nThis is the policy-gradient theorem (Williams 1992; Sutton, McAllester, Singh, Mansour 1999). It’s model-free — we never estimate p(s' \\mid s, a) — and it generalises to discounted, average-reward, and partially-observed settings with mild modifications.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#baselines-and-variance-reduction",
+    "href": "lectures/04-policy-gradients.html#baselines-and-variance-reduction",
+    "title": "4 · Policy gradients",
+    "section": "Baselines and variance reduction",
+    "text": "Baselines and variance reduction\nThe estimator above is unbiased but has brutal variance: at step t, we weight \\nabla \\log \\pi(a_t \\mid s_t) by the full trajectory return R(\\tau), which depends on actions taken at every other step and all the environment’s randomness.\nReward-to-go. Actions at step t can’t affect rewards before t. Formally, \n\\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\!\\left[\\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot \\sum_{t' &lt; t} r_{t'}\\right] = 0,\n which lets us drop past rewards from the weight without changing the mean. Define the reward-to-go G_t = \\sum_{t' \\ge t} \\gamma^{t'-t} r_{t'} and the gradient becomes \n\\nabla_\\theta J(\\theta) = \\mathbb{E}\\!\\left[\\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot G_t\\right].\n\nBaselines. Any function b(s) of the state alone — not of the action — can be subtracted without biasing the gradient: \n\\mathbb{E}_{a \\sim \\pi_\\theta(\\cdot \\mid s)}\\!\\big[\\nabla_\\theta \\log \\pi_\\theta(a \\mid s) \\cdot b(s)\\big] = b(s) \\cdot \\nabla_\\theta \\underbrace{\\int \\pi_\\theta(a \\mid s) \\, da}_{= 1} = 0.\n\nTaking the outer expectation over s gives the baseline-invariance result. So \n\\nabla_\\theta J(\\theta) = \\mathbb{E}\\!\\left[\\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) \\cdot \\big(G_t - b(s_t)\\big)\\right]\n is unbiased for any choice of b — but the variance of the sample estimator depends strongly on b. The variance-minimising baseline is close to V^\\pi(s) (exactly so under mild assumptions; see Greensmith, Bartlett, Baxter 2004).\nUsing b(s) = V^\\pi(s) turns the weight into the advantage \nA^\\pi(s, a) = Q^\\pi(s, a) - V^\\pi(s),\n which measures how much better action a is than the average action under \\pi at state s.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#reinforce",
+    "href": "lectures/04-policy-gradients.html#reinforce",
+    "title": "4 · Policy gradients",
+    "section": "REINFORCE",
+    "text": "REINFORCE\nThe simplest policy-gradient algorithm, almost a direct transcription of the theorem (Williams 1992):\nInitialise θ.\nLoop:\n    Collect an episode τ = (s_0, a_0, r_0, …, s_T) by running π_θ.\n    For t = 0, …, T-1:\n        G_t = Σ_{t' ≥ t} γ^{t'-t} r_{t'}\n    g = Σ_t ∇_θ log π_θ(a_t | s_t) · G_t\n    θ ← θ + α · g\nWith a learned baseline \\hat V_\\phi, replace G_t with G_t - \\hat V_\\phi(s_t) and fit \\hat V_\\phi by regression on the observed returns in parallel. REINFORCE works on toy problems (CartPole, inverted pendulum) but is sample-inefficient on anything harder — it needs full episodes before any update, and the return estimator averages over too much randomness.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#actor-critic",
+    "href": "lectures/04-policy-gradients.html#actor-critic",
+    "title": "4 · Policy gradients",
+    "section": "Actor-critic",
+    "text": "Actor-critic\nInstead of using the Monte Carlo return G_t, use a learned critic V_\\phi(s) and a bootstrapped TD(0) advantage estimate: \n\\hat A_t = r_t + \\gamma V_\\phi(s_{t+1}) - V_\\phi(s_t).\n\nThis is the TD error of the critic, which also serves as the advantage estimate for the actor. Two networks, two losses:\n\nActor maximises \\sum_t \\log \\pi_\\theta(a_t \\mid s_t) \\cdot \\text{stop\\_grad}(\\hat A_t).\nCritic minimises \\sum_t \\big(V_\\phi(s_t) - (r_t + \\gamma V_\\phi(s_{t+1}))\\big)^2 — a half-MSE on the TD target.\n\nA2C (Advantage Actor-Critic) runs this synchronously over a batch of parallel environments. A3C (Mnih et al. 2016, ICML, arXiv:1602.01783) ran it asynchronously across CPU workers; A2C came after, with a cleaner implementation that matched A3C’s performance.\nTradeoff: using TD(0) lowers variance (we don’t see the whole future randomness) but introduces bias when the critic is wrong. Monte Carlo is unbiased but high-variance. GAE interpolates between the two.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#generalised-advantage-estimation",
+    "href": "lectures/04-policy-gradients.html#generalised-advantage-estimation",
+    "title": "4 · Policy gradients",
+    "section": "Generalised Advantage Estimation",
+    "text": "Generalised Advantage Estimation\nSchulman, Moritz, Levine, Jordan, Abbeel (2015, ICLR; arXiv:1506.02438) defined a family of advantage estimators parametrised by \\lambda \\in [0, 1]: \n\\hat A_t^{\\text{GAE}(\\gamma,\\lambda)} = \\sum_{k=0}^{\\infty} (\\gamma \\lambda)^k \\, \\delta_{t+k}, \\qquad \\delta_t = r_t + \\gamma V_\\phi(s_{t+1}) - V_\\phi(s_t).\n\n\n\\lambda = 0: \\hat A_t = \\delta_t, the TD(0) advantage — low variance, high bias.\n\\lambda = 1: \\hat A_t = G_t - V_\\phi(s_t), the Monte Carlo advantage — unbiased, high variance.\n\\lambda \\in (0, 1) (typical: 0.9–0.97): a weighted sum of k-step returns, trading bias for variance.\n\nGAE is the near-universal advantage estimator in modern on-policy deep RL. It plugs into A2C, TRPO, and PPO identically.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#trust-region-policy-optimization-trpo",
+    "href": "lectures/04-policy-gradients.html#trust-region-policy-optimization-trpo",
+    "title": "4 · Policy gradients",
+    "section": "Trust-region policy optimization (TRPO)",
+    "text": "Trust-region policy optimization (TRPO)\nThe problem with vanilla policy gradient: how large a step in \\theta is safe? Too small and training is slow; too large and the new policy is so different from the sampled trajectories that the gradient estimate becomes meaningless.\nSchulman, Levine, Moritz, Jordan, Abbeel (2015, ICML; arXiv:1502.05477) framed this as a constrained optimisation over the policy distribution rather than the parameters: \n\\begin{aligned}\n\\max_\\theta \\quad & \\mathbb{E}_{s \\sim \\rho_{\\theta_{\\text{old}}}, \\, a \\sim \\pi_{\\theta_{\\text{old}}}}\\!\\left[\\frac{\\pi_\\theta(a \\mid s)}{\\pi_{\\theta_{\\text{old}}}(a \\mid s)} \\cdot \\hat A^{\\pi_{\\theta_{\\text{old}}}}(s, a)\\right] \\\\\n\\text{subject to} \\quad & \\mathbb{E}_s\\!\\left[\\mathrm{KL}\\big(\\pi_{\\theta_{\\text{old}}}(\\cdot \\mid s) \\,\\|\\, \\pi_\\theta(\\cdot \\mid s)\\big)\\right] \\le \\delta.\n\\end{aligned}\n\nThe KL ball guarantees that the surrogate objective (with importance ratio) is a trustworthy approximation to J(\\theta) - J(\\theta_{\\text{old}}) within the ball. TRPO solves this with a linear approximation of the objective, a quadratic approximation of the KL (via the Fisher information matrix), and a conjugate-gradient inner solve.\nTRPO works — it was the first policy-gradient method to reliably train high-dimensional continuous-control policies — but the second-order machinery (Fisher-vector products, line search on the KL) is a pain to implement correctly, and doesn’t play well with recurrent policies or GPU parallelism.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#proximal-policy-optimization-ppo",
+    "href": "lectures/04-policy-gradients.html#proximal-policy-optimization-ppo",
+    "title": "4 · Policy gradients",
+    "section": "Proximal policy optimization (PPO)",
+    "text": "Proximal policy optimization (PPO)\nSchulman, Wolski, Dhariwal, Radford, Klimov (2017; arXiv:1707.06347) asked: can we get TRPO’s trust-region behaviour with first-order optimisation?\nDefine the importance ratio r_t(\\theta) = \\pi_\\theta(a_t \\mid s_t) / \\pi_{\\theta_{\\text{old}}}(a_t \\mid s_t). PPO’s clipped surrogate is \nL^{\\text{CLIP}}(\\theta) = \\mathbb{E}_t\\!\\left[\\min\\!\\Big(r_t(\\theta) \\, \\hat A_t, \\; \\text{clip}\\big(r_t(\\theta), 1-\\varepsilon, 1+\\varepsilon\\big) \\, \\hat A_t\\Big)\\right].\n\nWhy the clip works. Consider a single (s_t, a_t) pair with advantage \\hat A_t:\n\nIf \\hat A_t &gt; 0 (action was better than average): we want to increase \\pi_\\theta(a_t \\mid s_t). The unclipped term r_t(\\theta) \\hat A_t rewards pushing r_t above 1, but the clipped term is capped at (1+\\varepsilon) \\hat A_t. The \\min picks whichever is smaller — so once r_t &gt; 1+\\varepsilon, the gradient flat-lines. No incentive to push the new policy further than \\varepsilon beyond the old.\nIf \\hat A_t &lt; 0 (action was worse than average): we want to decrease \\pi_\\theta(a_t \\mid s_t). Symmetric argument: the \\min clamps the surrogate at (1-\\varepsilon) \\hat A_t once r_t &lt; 1-\\varepsilon. No incentive to push past -\\varepsilon.\n\nThe clip is a pessimistic bound on the gradient — it only allows updates that would move the policy in a controlled direction. Empirically this gives most of TRPO’s stability without any of the second-order machinery. Typical \\varepsilon = 0.1 or 0.2.\nPPO is also usually trained with:\n\nMultiple epochs per batch (3–10) — reuse the collected data more than once. The clipping is what makes this safe.\nEntropy bonus \\beta \\cdot \\mathcal{H}[\\pi_\\theta(\\cdot \\mid s)] added to the objective to encourage exploration.\nValue-function loss (V_\\phi(s_t) - \\hat V_t^{\\text{target}})^2 trained jointly with the policy.\nGAE for \\hat A_t.\n\nPPO became the default on-policy algorithm because it scales to AlphaStar (Vinyals et al. 2019 Nature), OpenAI Five (OpenAI et al. 2019, arXiv:1912.06680), and the RLHF stages of InstructGPT, GPT-4, and Claude.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#a-minimal-ppo-loop-in-code",
+    "href": "lectures/04-policy-gradients.html#a-minimal-ppo-loop-in-code",
+    "title": "4 · Policy gradients",
+    "section": "A minimal PPO loop in code",
+    "text": "A minimal PPO loop in code\nThe core update, using PyTorch and gymnasium. This isn’t a production implementation — for that use stable-baselines3 or cleanrl — but it shows the clip clearly.\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ndef ppo_update(policy, value, optimiser, states, actions, log_probs_old,\n               advantages, returns, clip_eps=0.2, n_epochs=4, batch_size=64):\n    advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)\n    n = states.shape[0]\n    for _ in range(n_epochs):\n        idx = torch.randperm(n)\n        for start in range(0, n, batch_size):\n            b = idx[start:start + batch_size]\n            dist = policy(states[b])            # a torch.distributions object\n            log_probs_new = dist.log_prob(actions[b])\n            ratio = (log_probs_new - log_probs_old[b]).exp()\n\n            unclipped = ratio * advantages[b]\n            clipped = torch.clamp(ratio, 1 - clip_eps, 1 + clip_eps) * advantages[b]\n            policy_loss = -torch.min(unclipped, clipped).mean()\n\n            value_loss = F.mse_loss(value(states[b]).squeeze(-1), returns[b])\n            entropy = dist.entropy().mean()\n\n            loss = policy_loss + 0.5 * value_loss - 0.01 * entropy\n\n            optimiser.zero_grad()\n            loss.backward()\n            torch.nn.utils.clip_grad_norm_(\n                list(policy.parameters()) + list(value.parameters()), max_norm=0.5)\n            optimiser.step()\nAdvantages are normalised per batch (common practice, slightly biased but reduces variance substantially). The gradient is clipped to a global norm of 0.5 — standard. The value-loss coefficient 0.5 and entropy coefficient 0.01 are the PPO paper defaults.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#honest-caveats",
+    "href": "lectures/04-policy-gradients.html#honest-caveats",
+    "title": "4 · Policy gradients",
+    "section": "Honest caveats",
+    "text": "Honest caveats\n\nPPO is not TRPO. The clip is a heuristic; it doesn’t literally constrain the KL. Pathological cases exist where PPO takes large KL steps despite the clip (Engstrom et al. 2020, arXiv:2005.12729 “Implementation Matters”). In practice this rarely bites, but it’s worth knowing the claim is empirical, not theoretical.\nThe 37 implementation details. Ilyas, Engstrom, Santurkar et al. (2020) and the companion blog post “The 37 Implementation Details of Proximal Policy Optimization” (ICLR 2022 blog track) documented how much of PPO’s performance comes from code-level tricks — observation normalisation, reward scaling, orthogonal initialisation, value-clipping, learning-rate annealing — not the clipped surrogate. If you re-implement PPO and it doesn’t train, 90% of the time the bug is in these details.\nOn-policy sample inefficiency. PPO needs fresh data after every K-epoch update. Compared to off-policy methods like SAC (next lecture) it uses 5–100\\times more environment interactions. Prefer PPO when environment steps are cheap (simulators, games); prefer off-policy when they’re expensive (physical robots, expensive simulators).\nGAE’s \\lambda is a real hyperparameter. \\lambda = 0.95 is a reasonable default, but on long-horizon sparse-reward problems lower \\lambda gives too much bias and higher \\lambda too much variance. Sweep it.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#references",
+    "href": "lectures/04-policy-gradients.html#references",
+    "title": "4 · Policy gradients",
+    "section": "References",
+    "text": "References\n\nWilliams, Ronald J. “Simple statistical gradient-following algorithms for connectionist reinforcement learning.” Machine Learning 8:229–256, 1992. The REINFORCE paper.\nSutton, R. S., McAllester, D., Singh, S. & Mansour, Y. “Policy gradient methods for reinforcement learning with function approximation.” NeurIPS 1999. The rigorous policy-gradient theorem for function approximation.\nSutton, Richard S. & Andrew G. Barto. Reinforcement Learning: An Introduction (2nd ed.). MIT Press, 2018. Chapter 13 covers everything in this lecture; free PDF at http://incompleteideas.net/book/RLbook2020.pdf.\nMnih, V., Badia, A. P., Mirza, M. et al. “Asynchronous methods for deep reinforcement learning.” ICML 2016. arXiv:1602.01783. The A3C paper.\nSchulman, J., Moritz, P., Levine, S., Jordan, M. & Abbeel, P. “High-dimensional continuous control using generalized advantage estimation.” ICLR 2016. arXiv:1506.02438.\nSchulman, J., Levine, S., Moritz, P., Jordan, M. & Abbeel, P. “Trust region policy optimization.” ICML 2015. arXiv:1502.05477.\nSchulman, J., Wolski, F., Dhariwal, P., Radford, A. & Klimov, O. “Proximal policy optimization algorithms.” 2017. arXiv:1707.06347.\nGreensmith, E., Bartlett, P. L. & Baxter, J. “Variance reduction techniques for gradient estimates in reinforcement learning.” JMLR 5:1471–1530, 2004. The rigorous treatment of baselines.\nEngstrom, L., Ilyas, A., Santurkar, S. et al. “Implementation matters in deep RL: A case study on PPO and TRPO.” ICLR 2020. arXiv:2005.12729.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/04-policy-gradients.html#next",
+    "href": "lectures/04-policy-gradients.html#next",
+    "title": "4 · Policy gradients",
+    "section": "Next",
+    "text": "Next\n→ Lecture 5 · Deep RL in practice — DQN, Rainbow, DDPG, SAC, model-based RL, and the training failures you’ll actually hit.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Policy gradients"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html",
+    "href": "lectures/01-the-rl-problem.html",
+    "title": "1 · The RL problem",
+    "section": "",
+    "text": "An agent interacts with an environment in discrete time steps. At each step t:\n\nEnvironment is in state s_t \\in \\mathcal{S}.\nAgent chooses action a_t \\in \\mathcal{A} according to its policy \\pi(a \\mid s).\nEnvironment transitions to s_{t+1} and returns reward r_{t+1}.\n\nThis process is a Markov Decision Process (MDP) when transitions and rewards depend only on the current state and action — not on history: \nP(s_{t+1}, r_{t+1} \\mid s_t, a_t, s_{t-1}, a_{t-1}, \\ldots) = P(s_{t+1}, r_{t+1} \\mid s_t, a_t).\n\nThe agent’s job: find \\pi^* that maximises expected cumulative reward over time.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#the-setup",
+    "href": "lectures/01-the-rl-problem.html#the-setup",
+    "title": "1 · The RL problem",
+    "section": "",
+    "text": "An agent interacts with an environment in discrete time steps. At each step t:\n\nEnvironment is in state s_t \\in \\mathcal{S}.\nAgent chooses action a_t \\in \\mathcal{A} according to its policy \\pi(a \\mid s).\nEnvironment transitions to s_{t+1} and returns reward r_{t+1}.\n\nThis process is a Markov Decision Process (MDP) when transitions and rewards depend only on the current state and action — not on history: \nP(s_{t+1}, r_{t+1} \\mid s_t, a_t, s_{t-1}, a_{t-1}, \\ldots) = P(s_{t+1}, r_{t+1} \\mid s_t, a_t).\n\nThe agent’s job: find \\pi^* that maximises expected cumulative reward over time.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#the-return",
+    "href": "lectures/01-the-rl-problem.html#the-return",
+    "title": "1 · The RL problem",
+    "section": "The return",
+    "text": "The return\nThe return from time t is the (possibly discounted) sum of future rewards: \nG_t = \\sum_{k=0}^{\\infty} \\gamma^k r_{t+k+1},\n where \\gamma \\in [0, 1] is the discount factor. \\gamma = 1 for finite-horizon problems; \\gamma &lt; 1 for infinite-horizon (ensures the sum converges even with bounded rewards).\nWhy discount? Two reasons: mathematical (ensures convergence); modelling (future rewards are usually less valuable than immediate ones — think interest rates, mortality, the agent might not survive to collect).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#value-functions",
+    "href": "lectures/01-the-rl-problem.html#value-functions",
+    "title": "1 · The RL problem",
+    "section": "Value functions",
+    "text": "Value functions\nTwo central objects, one per viewpoint:\n\nV^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid s_t = s]\n is the state-value: expected return starting from s, then following \\pi.\n\nQ^\\pi(s, a) = \\mathbb{E}_\\pi[G_t \\mid s_t = s, a_t = a]\n is the action-value: expected return taking action a in state s, then following \\pi.\nThe relation: V^\\pi(s) = \\sum_a \\pi(a \\mid s) Q^\\pi(s, a).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#the-bellman-equation-teaser-for-lecture-2",
+    "href": "lectures/01-the-rl-problem.html#the-bellman-equation-teaser-for-lecture-2",
+    "title": "1 · The RL problem",
+    "section": "The Bellman equation (teaser for Lecture 2)",
+    "text": "The Bellman equation (teaser for Lecture 2)\nValues are self-referential. Writing out G_t = r_{t+1} + \\gamma G_{t+1}: \nQ^\\pi(s, a) = \\mathbb{E}\\!\\left[r_{t+1} + \\gamma \\sum_{a'} \\pi(a' \\mid s_{t+1}) Q^\\pi(s_{t+1}, a') \\right].\n\nThe Bellman optimality equation (for the optimal policy): \nQ^*(s, a) = \\mathbb{E}\\!\\left[r_{t+1} + \\gamma \\max_{a'} Q^*(s_{t+1}, a')\\right].\n\nBoth are fixed-point equations. Solving them is RL’s main job.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#three-categorical-choices",
+    "href": "lectures/01-the-rl-problem.html#three-categorical-choices",
+    "title": "1 · The RL problem",
+    "section": "Three categorical choices",
+    "text": "Three categorical choices\nModel-based vs model-free - Model-based: learn (or know) P(s', r \\mid s, a). Plan via it (value iteration, MPC). - Model-free: learn Q or \\pi directly from samples. Covered in Lectures 3–5.\nOn-policy vs off-policy - On-policy: learn about the policy you are currently executing (SARSA, REINFORCE, PPO). - Off-policy: learn about a target policy different from the behaviour policy (Q-learning, DQN).\nTabular vs function approximation - Tabular: one entry per (s, a). Only works when |\\mathcal{S}|, |\\mathcal{A}| are small. - Function approximation: Q_\\theta(s, a) parametrised, often neural. Scales to huge state spaces at the cost of stability guarantees.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#why-exploration-is-irreducible",
+    "href": "lectures/01-the-rl-problem.html#why-exploration-is-irreducible",
+    "title": "1 · The RL problem",
+    "section": "Why exploration is irreducible",
+    "text": "Why exploration is irreducible\nIf the agent only ever executes its current best estimate, it never learns about actions it has tried a few times and (by chance) found worse. The exploration–exploitation trade-off has no clean “solve”. Standard devices:\n\n\\varepsilon-greedy: pick a random action with probability \\varepsilon, else \\arg\\max_a Q(s, a).\nSoftmax / Boltzmann: pick action a with probability \\propto \\exp(Q(s, a) / \\tau).\nUpper Confidence Bound (UCB): pick \\arg\\max_a [Q(s, a) + c \\sqrt{\\log t / n_a}].\nIntrinsic motivation: shape rewards with curiosity signals (information gain, prediction error).\n\nNone of these solves the problem completely in the general case. Exploration is where most practical RL difficulty lives.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "lectures/01-the-rl-problem.html#next",
+    "href": "lectures/01-the-rl-problem.html#next",
+    "title": "1 · The RL problem",
+    "section": "Next",
+    "text": "Next\n→ Lecture 2 · Dynamic programming",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · The RL problem"
+    ]
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About this course",
+    "section": "",
+    "text": "A graduate / professional course on Reinforcement Learning, delivered open-access by AIRINA Labs.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#scope-and-audience",
+    "href": "about.html#scope-and-audience",
+    "title": "About this course",
+    "section": "",
+    "text": "A graduate / professional course on Reinforcement Learning, delivered open-access by AIRINA Labs.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#prerequisites",
+    "href": "about.html#prerequisites",
+    "title": "About this course",
+    "section": "Prerequisites",
+    "text": "Prerequisites\n\n\n\nTopic\nLevel needed\n\n\n\n\nProbability\nConditional expectation, Markov chains\n\n\nLinear algebra\nMatrices, systems Ax=b, eigenvalues\n\n\nML\nSee our ML course\n\n\nDeep learning\nRequired for Lectures 4–5 — see DL course\n\n\nPython\nNumPy fluent; PyTorch helpful for deep RL",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#software",
+    "href": "about.html#software",
+    "title": "About this course",
+    "section": "Software",
+    "text": "Software\npip install numpy matplotlib gymnasium stable-baselines3 torch\nTabular labs (first 3 lectures) run on CPU in seconds. Deep RL labs benefit from a GPU for anything beyond CartPole.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#why-gymnasium",
+    "href": "about.html#why-gymnasium",
+    "title": "About this course",
+    "section": "Why Gymnasium",
+    "text": "Why Gymnasium\nGymnasium is the modern maintained fork of OpenAI Gym. Standard API (env.reset(), env.step(action) -&gt; obs, reward, terminated, truncated, info), rich set of built-in environments, and compatibility with Stable-Baselines3 and the broader RL ecosystem.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#licence",
+    "href": "about.html#licence",
+    "title": "About this course",
+    "section": "Licence",
+    "text": "Licence\n\nContent: CC BY 4.0\nCode: MIT",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#citation",
+    "href": "about.html#citation",
+    "title": "About this course",
+    "section": "Citation",
+    "text": "Citation\n@misc{airina2026rl,\n  title        = {Reinforcement Learning},\n  author       = {{AIRINA Labs}},\n  year         = {2026},\n  howpublished = {\\url{https://airina-labs.github.io/reinforcement-learning/}}\n}",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#related",
+    "href": "about.html#related",
+    "title": "About this course",
+    "section": "Related",
+    "text": "Related\n\nSister sites: DL · ML · NLP · MLOps · TDA · Linear Algebra with Julia · Numerical Analysis with Python\nRL PDF notes (FR + EN)",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "exercises.html",
+    "href": "exercises.html",
+    "title": "Exercises",
+    "section": "",
+    "text": "The exercises are graded easy / medium / hard and tagged by lecture. Solutions sit behind an expandable Show solution fold — try to write yours down first. Items marked open have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.",
+    "crumbs": [
+      "Overview",
+      "Exercises"
+    ]
+  },
+  {
+    "objectID": "exercises.html#the-bank",
+    "href": "exercises.html#the-bank",
+    "title": "Exercises",
+    "section": "The bank",
+    "text": "The bank\n\nExercise 01 · Lecture 1 — The RL problem · easy · definition\nDefine a Markov decision process (MDP) formally as a 5-tuple. State the goal of reinforcement learning in terms of these objects.\n\n\nShow solution\n\nAn MDP is a tuple (\\mathcal{S}, \\mathcal{A}, P, R, \\gamma): - \\mathcal{S} — state space. - \\mathcal{A} — action space. - P : \\mathcal{S} \\times \\mathcal{A} \\to \\Delta(\\mathcal{S}) — transition kernel; P(s'|s, a) is the probability of landing in s' after taking a in s. - R : \\mathcal{S} \\times \\mathcal{A} \\to \\mathbb{R} (or \\mathcal{S} \\times \\mathcal{A} \\times \\mathcal{S}) — reward function. - \\gamma \\in [0, 1) — discount factor.\nGoal of RL. Find a policy \\pi : \\mathcal{S} \\to \\Delta(\\mathcal{A}) that maximises the expected discounted return \nJ(\\pi) = \\mathbb{E}_\\pi\\!\\left[\\sum_{t=0}^{\\infty} \\gamma^t R(S_t, A_t)\\right].\n RL distinguishes itself from DP by assuming P and R are unknown — the agent must sample transitions to learn.\n\n\n\nExercise 02 · Lecture 1 — The RL problem · medium · reasoning\nWhy do we use a discount factor \\gamma &lt; 1? Give three distinct reasons.\n\n\nShow solution\n\n\nFinite expected return. For an infinite-horizon problem with bounded reward |R| \\le R_{\\max}, the discounted return \\sum_t \\gamma^t R_t is bounded by R_{\\max}/(1-\\gamma), making the objective well-defined. Without discounting, the sum can diverge.\nMathematical convergence. The Bellman operator is a \\gamma-contraction in sup norm (Exercise 5). This is what guarantees value iteration converges and policy iteration terminates in polynomial time. Setting \\gamma = 1 breaks the contraction property; one needs special conditions (proper policies in SSP problems) instead.\nModel of preferences. \\gamma &lt; 1 encodes the preference for sooner rewards over later ones — appropriate when future outcomes are uncertain (agent might die; environment might change). Even in games with no “death,” \\gamma = 0.99 prioritises short-term gains without ignoring long-term ones.\n\nA secondary, more technical point: \\gamma also controls the effective horizon 1/(1-\\gamma). Setting \\gamma = 0.99 means the agent effectively plans \\sim 100 steps ahead; \\gamma = 0.9 gives horizon \\sim 10.\n\n\n\nExercise 03 · Lecture 2 — Dynamic programming · medium · formula\nWrite the Bellman optimality equations for V^* and Q^*. Then state the relationship between them.\n\n\nShow solution\n\nBellman optimality for V^*: \nV^*(s) = \\max_a \\left[ R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) V^*(s') \\right].\n\nBellman optimality for Q^*: \nQ^*(s, a) = R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) \\max_{a'} Q^*(s', a').\n\nRelationship. V^*(s) = \\max_a Q^*(s, a), and conversely Q^*(s, a) = R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) V^*(s').\nWhy Q? The optimal policy from V^* requires knowing the model to compute \\arg\\max_a [R + \\gamma \\sum P V^*]. The optimal policy from Q^* is just \\pi^*(s) = \\arg\\max_a Q^*(s, a) — no model needed. This is why model-free RL learns Q, not V.\n\n\n\nExercise 04 · Lecture 2 — Dynamic programming · medium · algorithm\nCompare policy iteration and value iteration on three axes: per-iteration cost, number of iterations to converge, and prerequisites.\n\n\nShow solution\n\n\n\n\n\n\n\n\n\n\nPolicy iteration\nValue iteration\n\n\n\n\nPer-iteration cost\nPolicy evaluation (O(|\\mathcal{S}|^3) by linear solve or O(k \\cdot |\\mathcal{S}|^2 \\cdot |\\mathcal{A}|) by iterative evaluation) + policy improvement (O(|\\mathcal{S}| \\cdot |\\mathcal{A}|))\nOne Bellman backup O(|\\mathcal{S}|^2 \\cdot |\\mathcal{A}|) per iteration\n\n\nIterations to converge\nPolynomial in |\\mathcal{S}|, |\\mathcal{A}|, independent of \\gamma — typically O(10) iterations on a tabular problem\nO(\\log((\\text{init err})/\\epsilon) / (1-\\gamma)) iterations for \\epsilon-optimality — scales badly as \\gamma \\to 1\n\n\nPrerequisites\nFull model (P, R); linear solver for policy evaluation step\nFull model; just iteration, no linear solve\n\n\n\nWhen to use which. Policy iteration is preferred on small state spaces where you can afford the linear solve — converges in few iterations. Value iteration scales better in memory (no need to store |\\mathcal{S}| \\times |\\mathcal{S}| matrix) and parallelises trivially; standard for large tabular problems. Modified policy iteration (truncated evaluation) is a practical middle ground.\n\n\n\nExercise 05 · Lecture 2 — Dynamic programming · hard · proof\nProve the Bellman optimality operator T is a \\gamma-contraction in the sup-norm \\|\\cdot\\|_\\infty.\n\n\nShow solution\n\nDefine (TV)(s) = \\max_a [R(s, a) + \\gamma \\sum_{s'} P(s'|s, a) V(s')].\nFor any two value functions V, V': \n\\begin{aligned}\n|(TV)(s) - (TV')(s)|\n&= \\left| \\max_a [R(s,a) + \\gamma \\sum_{s'} P(s'|s,a) V(s')] - \\max_a [R(s,a) + \\gamma \\sum_{s'} P(s'|s,a) V'(s')] \\right| \\\\\n&\\le \\max_a \\gamma \\left| \\sum_{s'} P(s'|s,a) (V(s') - V'(s')) \\right| \\\\\n&\\le \\max_a \\gamma \\sum_{s'} P(s'|s,a) |V(s') - V'(s')| \\\\\n&\\le \\gamma \\max_{s'} |V(s') - V'(s')| \\;=\\; \\gamma \\|V - V'\\|_\\infty.\n\\end{aligned}\n\nThe first inequality uses |\\max_a f(a) - \\max_a g(a)| \\le \\max_a |f(a) - g(a)|. The second uses the triangle inequality for the probability-weighted sum. The third uses \\sum_{s'} P(s'|s,a) = 1 to bound the probability-weighted sup by the sup.\nTaking the sup over s: \\|TV - TV'\\|_\\infty \\le \\gamma \\|V - V'\\|_\\infty. \\quad\\blacksquare\nConsequence (Banach fixed-point). T has a unique fixed point V^*, and value iteration V_{k+1} = TV_k converges geometrically: \\|V_k - V^*\\|_\\infty \\le \\gamma^k \\|V_0 - V^*\\|_\\infty.\n\n\n\nExercise 06 · Lecture 3 — TD learning · medium · comparison\nExplain the difference between SARSA and Q-learning. Give one example of an environment where they produce different policies and explain why.\n\n\nShow solution\n\nSARSA update (on-policy): \nQ(s, a) \\leftarrow Q(s, a) + \\alpha [r + \\gamma Q(s', a') - Q(s, a)],\n where a' is the action actually taken in s' under the current (behaviour) policy.\nQ-learning update (off-policy): \nQ(s, a) \\leftarrow Q(s, a) + \\alpha [r + \\gamma \\max_{a'} Q(s', a') - Q(s, a)],\n the target uses the greedy action in s', regardless of what the agent will actually take.\nOn-policy vs off-policy. SARSA learns the value of the policy the agent is following (including its exploration noise). Q-learning learns the value of the optimal policy, assuming the agent will eventually be greedy.\nExample: cliff-walking. A gridworld with a cliff along the edge; big negative reward for falling in, small negative step reward, goal at the end. With \\varepsilon-greedy exploration:\n\nQ-learning converges to the optimal policy — walk right next to the cliff for the shortest path. But during learning, the \\varepsilon-exploration occasionally falls in, so training return is lower than SARSA’s.\nSARSA learns a safer policy — stay farther from the cliff — because it accounts for the exploration noise still being present at execution. Training return is higher.\n\nWhen \\varepsilon \\to 0 at the end, Q-learning’s learned policy is the winner. If you must execute with exploration forever (noisy policy), SARSA’s is.\n\n\n\nExercise 07 · Lecture 3 — TD learning · easy · calculation\nGiven a sample transition (s, a, r, s'), write the TD(0) update for V(s) and the Q-learning update for Q(s, a). Name the quantity in brackets.\n\n\nShow solution\n\nTD(0) on V: \nV(s) \\leftarrow V(s) + \\alpha \\underbrace{[r + \\gamma V(s') - V(s)]}_{\\text{TD error } \\delta}.\n\nQ-learning on Q: \nQ(s, a) \\leftarrow Q(s, a) + \\alpha \\underbrace{[r + \\gamma \\max_{a'} Q(s', a') - Q(s, a)]}_{\\text{TD error } \\delta}.\n\nThe bracketed quantity \\delta is the temporal-difference error: the difference between a one-step bootstrapped estimate of the value (r + \\gamma-discounted next-state value) and the current estimate. \\mathbb{E}[\\delta] \\to 0 at the fixed point of the corresponding Bellman equation. Positive \\delta means the current estimate underestimates; negative means it overestimates.\n\n\n\nExercise 08 · Lecture 4 — Policy gradients · medium · derivation\nDerive the policy gradient theorem using the log-derivative trick. Start from J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}[R(\\tau)].\n\n\nShow solution\n\nWrite J(\\theta) = \\sum_\\tau p_\\theta(\\tau) R(\\tau) where p_\\theta(\\tau) = \\mu(s_0) \\prod_t \\pi_\\theta(a_t|s_t) P(s_{t+1}|s_t, a_t).\n\n\\nabla_\\theta J(\\theta) = \\sum_\\tau \\nabla_\\theta p_\\theta(\\tau) \\cdot R(\\tau) = \\sum_\\tau p_\\theta(\\tau) \\frac{\\nabla_\\theta p_\\theta(\\tau)}{p_\\theta(\\tau)} R(\\tau) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta} \\left[ \\nabla_\\theta \\log p_\\theta(\\tau) \\cdot R(\\tau) \\right].\n\nNow \\log p_\\theta(\\tau) = \\log \\mu(s_0) + \\sum_t \\log \\pi_\\theta(a_t|s_t) + \\sum_t \\log P(s_{t+1}|s_t, a_t). The initial distribution and transition kernel don’t depend on \\theta, so \n\\nabla_\\theta \\log p_\\theta(\\tau) = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t | s_t).\n\nCombining: \n\\boxed{\\; \\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta} \\left[ \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t | s_t) \\cdot R(\\tau) \\right]. \\;}\n\nREINFORCE. This expectation is estimated by Monte-Carlo sampling trajectories. The “log-derivative trick” is the key move: it turns an un-differentiable sampling procedure (you can’t differentiate through \\tau \\sim \\pi_\\theta) into a differentiable expectation.\n\n\n\nExercise 09 · Lecture 4 — Policy gradients · medium · variance\nWhy do we subtract a baseline b(s) from the return in REINFORCE? Show formally that a state-dependent baseline b(s) does not bias the gradient.\n\n\nShow solution\n\nThe modified estimator is \n\\hat{g} = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t|s_t) \\cdot (R_t - b(s_t)).\n\nNo bias. Compute \\mathbb{E}[\\nabla_\\theta \\log \\pi_\\theta(a_t|s_t) \\cdot b(s_t)]. Condition on s_t: \n\\mathbb{E}_{a_t \\sim \\pi_\\theta(\\cdot|s_t)}\\! [\\nabla_\\theta \\log \\pi_\\theta(a_t|s_t) \\cdot b(s_t) \\mid s_t] = b(s_t) \\cdot \\mathbb{E}_{a_t}[\\nabla_\\theta \\log \\pi_\\theta(a_t|s_t)].\n\nThe inner expectation vanishes: \n\\mathbb{E}_{a_t \\sim \\pi_\\theta}[\\nabla_\\theta \\log \\pi_\\theta(a_t | s_t)] = \\sum_a \\pi_\\theta(a|s_t) \\frac{\\nabla_\\theta \\pi_\\theta(a|s_t)}{\\pi_\\theta(a|s_t)} = \\sum_a \\nabla_\\theta \\pi_\\theta(a|s_t) = \\nabla_\\theta \\sum_a \\pi_\\theta(a|s_t) = \\nabla_\\theta 1 = 0.\n\nSo subtracting b(s) doesn’t change the mean. \\quad\\blacksquare\nWhy it reduces variance. The optimal b^*(s) = V^\\pi(s) makes the advantage A(s, a) = Q^\\pi(s, a) - V^\\pi(s) have zero mean conditional on s, which in practice cuts the estimator’s variance by orders of magnitude. Actor-critic = policy gradient + learned value function as baseline.\n\n\n\nExercise 10 · Lecture 5 — Deep RL practice · medium · architecture\nDQN uses three key design choices beyond vanilla Q-learning with a neural net: experience replay, target network, and double Q-learning. Explain what each solves.\n\n\nShow solution\n\n\nExperience replay. Store past transitions in a buffer and sample mini-batches for training. Solves two problems: (a) correlated samples: consecutive transitions are not iid, so direct training violates SGD assumptions; buffer shuffling decorrelates. (b) sample efficiency: each transition is used multiple times across updates rather than discarded after one use.\nTarget network. Maintain a slowly-updated copy Q_{\\theta^-} of the Q-network used in the TD target r + \\gamma \\max_{a'} Q_{\\theta^-}(s', a'). Solves moving-target instability: without it, both the current estimate and the target depend on the same \\theta, so a gradient step shifts the target you were trying to hit, destabilising training. Target updates every N steps (DQN uses N = 10^4).\nDouble Q-learning (van Hasselt et al. 2015). Decouple action selection from action evaluation: use the online network to select the greedy action, use the target network to evaluate it. Target becomes r + \\gamma Q_{\\theta^-}(s', \\arg\\max_{a'} Q_\\theta(s', a')). Solves maximisation bias: \\max_a Q(s, a) overestimates \\max_a \\mathbb{E}[Q] when Q has noisy estimates — the max of a noisy signal is positively biased. Double DQN consistently outperforms vanilla DQN on Atari.\n\n\n\n\nExercise 11 · Lecture 5 — Deep RL practice · hard · derivation\nWrite down the PPO clipped surrogate objective. Explain the role of the clipping and why it is preferred over the earlier TRPO trust-region constraint.\n\n\nShow solution\n\nLet r_t(\\theta) = \\pi_\\theta(a_t|s_t) / \\pi_{\\theta_{\\text{old}}}(a_t|s_t) be the importance-sampling ratio and \\hat{A}_t an advantage estimate. The PPO clipped objective is \nL^{\\text{CLIP}}(\\theta) = \\mathbb{E}_t \\left[ \\min\\!\\big( r_t(\\theta) \\hat{A}_t, \\; \\operatorname{clip}(r_t(\\theta), 1 - \\varepsilon, 1 + \\varepsilon) \\hat{A}_t \\big) \\right],\n typically with \\varepsilon = 0.2.\nRole of clipping. The ratio r_t measures how far the new policy has drifted from the old one for action a_t. When r_t exceeds 1 + \\varepsilon (policy got much more likely to take a_t) and \\hat{A}_t &gt; 0: the clip caps the objective at (1 + \\varepsilon)\\hat{A}_t, so further increasing \\pi_\\theta(a_t|s_t) gains nothing — no incentive to push the policy far from \\pi_{\\text{old}} in one step. When r_t &lt; 1 - \\varepsilon and \\hat{A}_t &lt; 0: similar cap on the downside. The \\min ensures the clipped version is used only when it’s more pessimistic than the unclipped — pessimism is a safety net.\nWhy preferred over TRPO. TRPO (Schulman et al. 2015) enforces \\mathbb{E}[D_{\\text{KL}}(\\pi_{\\text{old}} \\| \\pi_\\theta)] \\le \\delta via a quadratic approximation and conjugate gradient. PPO (Schulman et al. 2017) achieves similar “trust region” behaviour with: - No second-order approximation — plain SGD / Adam. - No hard constraint — differentiable penalty via clipping. - Multi-epoch minibatch training on one rollout batch.\nResult: PPO matches or beats TRPO empirically, is dramatically simpler to implement, and is the current default for continuous-control policy gradient.\n\n\n\nExercise 12 · Lab 1 — Q-learning on FrozenLake · medium · tuning\nIn FrozenLake-v1 (is_slippery=True, slip probability \\approx 0.33), Q-learning may fail to converge to the optimal policy with naive hyperparameters. Name three things you would check or change.\n\n\nShow solution\n\n\nExploration schedule. \\varepsilon must decay slowly enough that every state-action pair is visited many times. Common bugs: \\varepsilon decays to 0 in 1000 episodes but the problem needs 10^4+; the agent gets stuck in a locally greedy policy that avoids the slippery goal path. Fix: \\varepsilon = \\max(0.01, 1.0 / (1 + \\text{episode}/C)) with C \\sim 2000, or \\varepsilon = 0.1 held constant for the first 10 k episodes.\nLearning rate. \\alpha too large causes oscillation around the stochastic transitions (slip!); too small freezes learning. Fix: start \\alpha = 0.1; if converges to a suboptimal policy, lower to \\alpha = 0.05 or use state-action-dependent step size 1/(1 + N(s, a)).\nDiscount factor \\gamma. Default \\gamma = 0.99 is appropriate — the problem has long paths to the goal. \\gamma = 0.9 is too myopic; the agent discounts the goal reward too heavily and settles for shorter but failing paths. \\gamma = 1 is dangerous: the reward is only at the terminal state (success), and without discount the agent can’t tell early steps apart from late ones.\n\nFourth common bug. Treating a failed episode (fell in a hole) with reward 0 instead of −1. The reward sparsity is the hardest part of FrozenLake — many implementations add a small negative step penalty (reward shaping) to speed learning, which changes the optimal policy slightly but keeps it near-optimal.\n\n\n\nReturn to the course home.",
+    "crumbs": [
+      "Overview",
+      "Exercises"
     ]
   }
 ]
